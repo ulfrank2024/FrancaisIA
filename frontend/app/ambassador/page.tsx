@@ -241,6 +241,42 @@ export default function AmbassadorPage() {
     });
   };
 
+  const statusBadge = {
+    active:   { label: '✓ Actif',     cls: 'bg-green-100 text-green-700' },
+    paused:   { label: '⏸ En pause',  cls: 'bg-amber-100 text-amber-700' },
+    inactive: { label: '✕ Inactif',   cls: 'bg-red-100 text-red-600'    },
+  }[ambassador.status] ?? { label: ambassador.status, cls: 'bg-slate-100 text-slate-500' };
+
+  // Compte désactivé
+  if (ambassador.status === 'inactive') {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+          className="bg-white border border-slate-200 rounded-2xl shadow-sm p-10 max-w-md w-full text-center">
+          <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <span className="text-3xl">🚫</span>
+          </div>
+          <h1 className="text-xl font-black text-slate-900 mb-2">Compte ambassadeur désactivé</h1>
+          <p className="text-slate-500 text-sm leading-relaxed mb-2">
+            Ton espace ambassadeur a été désactivé par l&apos;équipe RéussirTCF.
+          </p>
+          <p className="text-slate-400 text-xs leading-relaxed mb-6">
+            Tes commissions déjà générées restent accessibles. Pour toute question, contacte-nous.
+          </p>
+          <a href="mailto:support@reussir-tcf.ca?subject=Compte ambassadeur désactivé"
+            className="inline-block bg-slate-900 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-slate-700 transition-colors">
+            Contacter le support →
+          </a>
+          <div className="mt-4">
+            <a href="/dashboard" className="text-slate-400 text-xs hover:text-slate-600 transition-colors">
+              ← Retour au tableau de bord
+            </a>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Header */}
@@ -257,31 +293,68 @@ export default function AmbassadorPage() {
               <p className="text-xs text-slate-400">Bonjour {ambassador.fullName} 👋</p>
             </div>
           </div>
-          <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${ambassador.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
-            {ambassador.status === 'active' ? '✓ Actif' : ambassador.status}
+          <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${statusBadge.cls}`}>
+            {statusBadge.label}
           </span>
         </div>
       </div>
 
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
 
+        {/* Bannière pause */}
+        {ambassador.status === 'paused' && (
+          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+            className="bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 flex items-start gap-3">
+            <span className="text-2xl shrink-0 mt-0.5">⏸</span>
+            <div>
+              <p className="font-bold text-amber-800 text-sm">Ton compte est temporairement en pause</p>
+              <p className="text-amber-700 text-xs leading-relaxed mt-1">
+                Ton lien de parrainage est suspendu — les nouveaux visiteurs ne peuvent pas s&apos;inscrire via ton code pour l&apos;instant.
+                <br />
+                <strong>Tes filleuls existants et tes commissions ne sont pas affectés.</strong> Pour être réactivé, contacte l&apos;équipe.
+              </p>
+              <a href="mailto:support@reussir-tcf.ca?subject=Réactivation compte ambassadeur"
+                className="inline-block mt-2.5 text-xs font-bold text-amber-800 bg-amber-200 hover:bg-amber-300 px-3 py-1.5 rounded-lg transition-colors">
+                Contacter l&apos;équipe →
+              </a>
+            </div>
+          </motion.div>
+        )}
+
         {/* Lien de parrainage */}
         <motion.div
           initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-br from-red-600 to-red-700 rounded-2xl p-6 text-white shadow-lg"
+          className={`rounded-2xl p-6 text-white shadow-lg ${
+            ambassador.status === 'paused'
+              ? 'bg-gradient-to-br from-slate-500 to-slate-600'
+              : 'bg-gradient-to-br from-red-600 to-red-700'
+          }`}
         >
-          <p className="text-red-200 text-xs font-semibold uppercase tracking-wide mb-1">Ton lien de parrainage</p>
-          <div className="flex items-center gap-3 bg-red-800/40 rounded-xl px-4 py-3 mt-2">
-            <span className="text-sm font-mono flex-1 truncate text-red-100">{refLink}</span>
-            <button
-              onClick={copyLink}
-              className="shrink-0 bg-white text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors"
-            >
-              {copied ? '✓ Copié !' : 'Copier'}
-            </button>
+          <div className="flex items-center justify-between mb-1">
+            <p className={`text-xs font-semibold uppercase tracking-wide ${ambassador.status === 'paused' ? 'text-slate-300' : 'text-red-200'}`}>
+              Ton lien de parrainage
+            </p>
+            {ambassador.status === 'paused' && (
+              <span className="text-xs font-bold bg-amber-500/30 text-amber-200 border border-amber-400/30 px-2 py-0.5 rounded-full">
+                Suspendu
+              </span>
+            )}
           </div>
-          <ShareButtons link={refLink} code={ambassador.code} />
-          <p className="text-red-200 text-xs mt-3">
+          <div className={`flex items-center gap-3 rounded-xl px-4 py-3 mt-2 ${ambassador.status === 'paused' ? 'bg-slate-700/50' : 'bg-red-800/40'}`}>
+            <span className={`text-sm font-mono flex-1 truncate ${ambassador.status === 'paused' ? 'text-slate-400 line-through' : 'text-red-100'}`}>
+              {refLink}
+            </span>
+            {ambassador.status === 'active' && (
+              <button
+                onClick={copyLink}
+                className="shrink-0 bg-white text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors"
+              >
+                {copied ? '✓ Copié !' : 'Copier'}
+              </button>
+            )}
+          </div>
+          {ambassador.status === 'active' && <ShareButtons link={refLink} code={ambassador.code} />}
+          <p className={`text-xs mt-3 ${ambassador.status === 'paused' ? 'text-slate-400' : 'text-red-200'}`}>
             Commission : <span className="font-bold text-white">{ambassador.commissionPct}%</span> par abonnement parrainé
           </p>
         </motion.div>
