@@ -294,6 +294,15 @@ router.post('/', requireInternal, async (req: Request, res: Response): Promise<v
   res.json({ ambassador });
 });
 
+// GET /ambassadors/:id/referrals — liste les filleuls d'un ambassadeur (admin)
+router.get('/:id/referrals', requireInternal, async (req: Request, res: Response): Promise<void> => {
+  const referrals = await prisma.referral.findMany({
+    where: { ambassadorId: req.params.id },
+    orderBy: { createdAt: 'desc' },
+  });
+  res.json({ referrals });
+});
+
 // PATCH /ambassadors/:id — modifier commission / statut
 router.patch('/:id', requireInternal, async (req: Request, res: Response): Promise<void> => {
   const schema = z.object({

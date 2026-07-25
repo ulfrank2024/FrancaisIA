@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import AdminNav from '../../../components/AdminNav';
 import Spinner from '../../../components/Spinner';
-import { adminApi, AmbassadorRow, AmbassadorInvitationRow } from '../../../lib/admin-api';
+import { adminApi, AmbassadorRow, AmbassadorInvitationRow, AmbassadorReferralRow } from '../../../lib/admin-api';
 import { useAuth } from '../../../lib/auth-context';
 
 function fmt(d: string) {
@@ -48,6 +48,8 @@ export default function AdminAmbassadorsPage() {
   const [showInvite, setShowInvite]   = useState(false);
   const [saving, setSaving]           = useState<string | null>(null); // stores operation id
   const [msg, setMsg]                 = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [referralsMap, setReferralsMap] = useState<Record<string, AmbassadorReferralRow[]>>({});
+  const [loadingRefs, setLoadingRefs] = useState<string | null>(null);
   const [inviteLink, setInviteLink]   = useState('');
   const [copied, setCopied]           = useState(false);
   const [confirmPause, setConfirmPause] = useState<AmbassadorRow | null>(null);
@@ -80,6 +82,16 @@ export default function AdminAmbassadorsPage() {
   useEffect(() => {
     if (!authLoading && user?.role === 'admin') load();
   }, [authLoading, user, load]);
+
+  const loadReferrals = useCallback(async (id: string) => {
+    if (referralsMap[id]) return; // déjà chargé
+    setLoadingRefs(id);
+    try {
+      const d = await adminApi.ambassadors.referrals(id);
+      setReferralsMap(m => ({ ...m, [id]: d.referrals ?? [] }));
+    } catch { /* silent */ }
+    finally { setLoadingRefs(null); }
+  }, [referralsMap]);
 
   const openEdit = (a: AmbassadorRow) => {
     setEditingId(a.id);
@@ -250,7 +262,12 @@ export default function AdminAmbassadorsPage() {
                   {/* Ligne principale */}
                   <div
                     className="flex items-center gap-3 px-4 py-3.5 cursor-pointer"
-                    onClick={() => { setExpandedId(isExp ? null : a.id); if (!isExp) setEditingId(null); }}
+                    onClick={() => {
+                      const next = isExp ? null : a.id;
+                      setExpandedId(next);
+                      setEditingId(null);
+                      if (next) loadReferrals(next);
+                    }}
                   >
                     {/* Avatar */}
                     <img
@@ -349,6 +366,55 @@ export default function AdminAmbassadorsPage() {
                                   <InfoRow label="Membre depuis" value={fmt(a.createdAt)} />
                                 </div>
                               </div>
+
+                              {/* Filleuls */}
+                              {a.totalReferrals > 0 && (
+                                <div className="bg-slate-800/50 rounded-xl overflow-hidden">
+                                  <div className="flex items-center justify-between px-3 py-2 border-b border-slate-700/50">
+                                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                      Filleuls ({a.totalReferrals})
+                                    </p>
+                                    {loadingRefs === a.id && <Spinner size={12} />}
+                                  </div>
+                                  {loadingRefs === a.id ? (
+                                    <div className="flex justify-center py-4"><Spinner size={20} /></div>
+                                  ) : referralsMap[a.id] ? (
+                                    <div className="divide-y divide-slate-700/30">
+                                      {referralsMap[a.id].map(r => {
+                                        const statusCfg = {
+                                          subscribed: { label: 'Abonné',  cls: 'bg-emerald-900/60 text-emerald-400 border-emerald-800' },
+                                          registered: { label: 'Inscrit', cls: 'bg-sky-900/60 text-sky-400 border-sky-800' },
+                                          churned:    { label: 'Parti',   cls: 'bg-slate-800 text-slate-500 border-slate-700' },
+                                        }[r.status] ?? { label: r.status, cls: 'bg-slate-800 text-slate-500 border-slate-700' };
+                                        return (
+                                          <div key={r.id} className="flex items-center gap-3 px-3 py-2.5">
+                                            <div className="w-7 h-7 rounded-lg bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">
+                                              {(r.referredName ?? r.referredEmail).charAt(0).toUpperCase()}
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                              <p className="text-xs font-semibold text-slate-300 truncate">
+                                                {r.referredName ?? r.referredEmail}
+                                              </p>
+                                              <p className="text-[11px] text-slate-600 truncate">
+                                                {r.referredName ? r.referredEmail + ' · ' : ''}{fmt(r.createdAt)}
+                                                {r.subscribedAt ? ` → abonné ${fmt(r.subscribedAt)}` : ''}
+                                              </p>
+                                            </div>
+                                            <div className="shrink-0 flex flex-col items-end gap-0.5">
+                                              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${statusCfg.cls}`}>
+                                                {statusCfg.label}
+                                              </span>
+                                              {r.plan && (
+                                                <span className="text-[10px] text-slate-500 capitalize">{r.plan}</span>
+                                              )}
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  ) : null}
+                                </div>
+                              )}
 
                               {/* Note pause */}
                               {a.status === 'paused' && (

@@ -51,6 +51,23 @@ export const adminApi = {
       adminRequest<{ ok: boolean; id: string }>(`/questions/sessions/${id}`, { method: 'DELETE' }),
   },
 
+  // ── Ambassadeurs ─────────────────────────────────────────────────
+  ambassadors: {
+    list:   () => adminRequest<{ ambassadors: AmbassadorRow[] }>('/ambassadors'),
+    invite: (body: { email: string; commissionPct: number }) =>
+      adminRequest<{ ok: boolean; inviteLink: string }>('/ambassadors/invite', { method: 'POST', body: JSON.stringify(body) }),
+    patch:  (id: string, body: { commissionPct?: number; status?: string; paymentInfo?: string }) =>
+      adminRequest<{ ambassador: AmbassadorRow }>(`/ambassadors/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    payAll: (ambassadorId: string) =>
+      adminRequest<{ count: number }>(`/ambassadors/pay/${ambassadorId}`, { method: 'POST', body: JSON.stringify({}) }),
+    invitations: () =>
+      adminRequest<{ invitations: AmbassadorInvitationRow[] }>('/ambassadors/invitations'),
+    cancelInvitation: (id: string) =>
+      adminRequest<{ ok: boolean }>(`/ambassadors/invitations/${id}`, { method: 'DELETE' }),
+    referrals: (id: string) =>
+      adminRequest<{ referrals: AmbassadorReferralRow[] }>(`/ambassadors/${id}/referrals`),
+  },
+
   // ── Séries d'épreuves générées ───────────────────────────────────
   examSeries: {
     save: (body: { section: 'EE' | 'CE' | 'EO' | 'CO'; series: EeSerieRaw[] | EoSerieRaw[] | CeSerieRaw[] }) =>
@@ -72,6 +89,22 @@ export const adminApi = {
     delete: (id: string) =>
       adminRequest<{ ok: boolean; id: string }>(`/questions/bank/${id}`, { method: 'DELETE' }),
   },
+};
+
+export type AmbassadorInvitationRow = {
+  id: string; email: string; commissionPct: number; token: string; createdAt: string;
+};
+
+export type AmbassadorReferralRow = {
+  id: string; referredEmail: string; referredName: string | null;
+  status: string; plan: string | null; createdAt: string; subscribedAt: string | null;
+};
+
+export type AmbassadorRow = {
+  id: string; code: string; fullName: string; email: string;
+  commissionPct: number; paymentInfo: string | null; status: string;
+  createdAt: string; totalReferrals: number; subscribers: number;
+  pendingAmount: number; paidAmount: number;
 };
 
 export type AdminStats = {
