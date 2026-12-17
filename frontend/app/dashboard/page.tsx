@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
 import ScoreRing from '../../components/ScoreRing';
 import Spinner from '../../components/Spinner';
-import { api, DashboardData, HistoryItem, LessonAssigned } from '../../lib/api';
+import { api, DashboardData, HistoryItem } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
 
 type SectionCode = 'CO' | 'CE' | 'EE' | 'EO';
@@ -40,19 +40,14 @@ export default function DashboardPage() {
   const router = useRouter();
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [lessons, setLessons] = useState<LessonAssigned[]>([]);
   const [showAllHistory, setShowAllHistory] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [newCorrections, setNewCorrections] = useState(0);
-  const [isInClass, setIsInClass] = useState(false);
 
   useEffect(() => {
     if (authLoading) return;
     if (!user) { router.push('/login'); return; }
     const role = user?.role ?? (clerkUser?.unsafeMetadata?.role as string | undefined);
     if (role === 'admin') { router.replace('/admin/dashboard'); return; }
-    if (role === 'professeur') { router.replace('/prof/dashboard'); return; }
-    if (role === 'pending_prof') { router.replace('/pending-approval'); return; }
     if (clerkUser && !clerkUser.unsafeMetadata?.completedOnboarding) {
       router.replace('/onboarding');
       return;
@@ -65,22 +60,10 @@ export default function DashboardPage() {
       Promise.all([
         api.progress.dashboard(user.id, token ?? undefined),
         api.progress.history(user.id, token ?? undefined),
-        api.lessons.listByStudent(user.id, token ?? undefined).catch(() => ({ lessons: [] })),
-        api.submissions.listForStudent(user.id, token ?? undefined).catch(() => ({ submissions: [] })),
-        api.classes.listByStudent(user.id, token ?? undefined).catch(() => ({ classes: [] })),
       ])
-        .then(([dash, hist, les, subs, cls]) => {
+        .then(([dash, hist]) => {
           setDashboard(dash);
           setHistory(hist.history);
-          setLessons(les.lessons);
-          setIsInClass(cls.classes.length > 0);
-          const lastSeen = typeof window !== 'undefined'
-            ? parseInt(localStorage.getItem('reussirtcf_corrections_seen') ?? '0')
-            : 0;
-          const count = subs.submissions.filter(s =>
-            s.status === 'corrected' && s.correctedAt && new Date(s.correctedAt).getTime() > lastSeen
-          ).length;
-          setNewCorrections(count);
         })
         .catch(() => {})
         .finally(() => setLoading(false));
@@ -104,17 +87,6 @@ export default function DashboardPage() {
           <span className="text-lg font-black text-slate-900">🍁 RéussirTCF</span>
           <div className="flex items-center gap-2 sm:gap-3">
             <span className="text-sm text-slate-500 font-medium hidden sm:block">{firstName}</span>
-            {isInClass && (
-              <Link href="/submissions" className="relative text-xs bg-slate-50 text-slate-600 font-semibold px-2.5 sm:px-3 py-1.5 rounded-full hover:bg-slate-100 transition-colors border border-slate-200">
-                <span className="sm:hidden">📋</span>
-                <span className="hidden sm:inline">📋 Soumissions</span>
-                {newCorrections > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 text-white text-[10px] font-black rounded-full flex items-center justify-center shadow">
-                    {newCorrections}
-                  </span>
-                )}
-              </Link>
-            )}
             <Link href="/chat" className="text-xs bg-red-50 text-red-700 font-semibold px-2.5 sm:px-3 py-1.5 rounded-full hover:bg-red-100 transition-colors border border-red-100">
               <span className="sm:hidden">💬</span>
               <span className="hidden sm:inline">💬 Chat IA</span>
@@ -246,33 +218,6 @@ export default function DashboardPage() {
           </motion.div>
         )}
 
-        {/* Cours assignés */}
-        {!loading && lessons.length > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-black text-slate-700">Mes cours</h2>
-              <span className="text-xs text-slate-400">{lessons.length} cours</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {lessons.map((lesson) => {
-                const sectionMeta = SECTION_META[lesson.section as SectionCode] ?? { color: 'from-slate-300 to-slate-400', icon: '📄' };
-                return (
-                  <Link key={lesson.id} href={`/lessons/${lesson.id}`}
-                    className="flex items-center gap-3 bg-white rounded-2xl p-4 border border-slate-100 hover:border-red-200 hover:shadow-md transition-all group">
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${sectionMeta.color} flex items-center justify-center text-white text-base flex-shrink-0`}>
-                      {sectionMeta.icon}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-bold text-slate-800 text-sm group-hover:text-red-700 transition-colors truncate">{lesson.title}</div>
-                      <div className="text-xs text-slate-400">{lesson.section} · {new Date(lesson.assignedAt).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })}</div>
-                    </div>
-                    <span className="text-slate-300 group-hover:text-red-500 transition-colors text-sm">→</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
 
       </div>
     </div>

@@ -47,7 +47,6 @@ const PLANS = [
       '✓ Correction IA avancée + feedback détaillé',
       '✓ Simulation examen complet TCF Canada',
       '✓ Suivi de progression et dashboard',
-      '✓ Soumissions aux professeurs',
       '✗ Accès prioritaire aux nouvelles épreuves',
     ],
     paymentLink: process.env.NEXT_PUBLIC_STRIPE_SILVER_URL ?? '#',

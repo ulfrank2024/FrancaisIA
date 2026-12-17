@@ -23,9 +23,6 @@ router.use(requireAdmin);
 router.get('/stats', async (_req: Request, res: Response): Promise<void> => {
   const [
     totalResults,
-    pendingRequests,
-    approvedProfs,
-    totalClasses,
     subscriptions,
     recentSessions,
     sessionsBySection,
@@ -33,9 +30,6 @@ router.get('/stats', async (_req: Request, res: Response): Promise<void> => {
     clerkUsers,
   ] = await Promise.all([
     prisma.result.count(),
-    prisma.professorRequest.count({ where: { status: 'pending' } }),
-    prisma.professorRequest.count({ where: { status: 'approved' } }),
-    prisma.class.count(),
     prisma.subscription.groupBy({ by: ['plan'], _count: true }),
     prisma.result.findMany({ orderBy: { createdAt: 'desc' }, take: 10, select: { userId: true, section: true, score: true, correct: true, total: true, durationS: true, createdAt: true } }),
     prisma.result.groupBy({ by: ['section'], _count: true }),
@@ -46,120 +40,11 @@ router.get('/stats', async (_req: Request, res: Response): Promise<void> => {
   res.json({
     totalUsers: clerkUsers,
     totalSessions: totalResults,
-    pendingProfRequests: pendingRequests,
-    approvedProfessors: approvedProfs,
-    totalClasses,
     subscriptions: Object.fromEntries(subscriptions.map((s: { plan: string; _count: number }) => [s.plan, s._count])),
     recentSessions,
     sessionsBySection: Object.fromEntries(sessionsBySection.map((s: { section: string; _count: number }) => [s.section, s._count])),
     avgScoresBySection: Object.fromEntries(avgScores.map((s: { section: string; _avg: { score: number | null } }) => [s.section, Math.round(s._avg.score ?? 0)])),
   });
-});
-
-// ── Demandes professeur ───────────────────────────────────────────
-
-// GET /admin/prof-requests?status=pending
-router.get('/prof-requests', async (req: Request, res: Response): Promise<void> => {
-  const status = req.query.status as string | undefined;
-  const requests = await prisma.professorRequest.findMany({
-    where: status ? { status: status as 'pending' | 'approved' | 'rejected' } : undefined,
-    orderBy: { createdAt: 'desc' },
-  });
-  res.json({ requests });
-});
-
-// POST /admin/prof-requests — admin crée une demande pré-approuvée (invitation directe)
-const inviteSchema = z.object({
-  email: z.string().email(),
-  fullName: z.string().min(1),
-  message: z.string().optional(),
-});
-
-router.post('/prof-requests', async (req: Request, res: Response): Promise<void> => {
-  const parsed = inviteSchema.safeParse(req.body);
-  if (!parsed.success) { res.status(400).json({ error: parsed.error.errors[0].message }); return; }
-  const { email, fullName, message } = parsed.data;
-
-  // Chercher si l'utilisateur a déjà un compte Clerk
-  const clerkUsers = await clerk.users.getUserList({ emailAddress: [email] });
-  const existingUser = clerkUsers.data[0];
-
-  if (existingUser) {
-    // Mettre à jour directement ses metadata
-    await clerk.users.updateUser(existingUser.id, {
-      unsafeMetadata: { ...existingUser.unsafeMetadata, role: 'professeur', completedOnboarding: true },
-    });
-    // Créer la demande comme déjà approuvée
-    const req_ = await prisma.professorRequest.upsert({
-      where: { userId: existingUser.id },
-      create: { userId: existingUser.id, email, fullName, message, status: 'approved', reviewedBy: 'admin', reviewedAt: new Date() },
-      update: { status: 'approved', reviewedBy: 'admin', reviewedAt: new Date() },
-    });
-    res.json({ request: req_, directlyApproved: true, message: 'Utilisateur trouvé et promu professeur directement.' });
-  } else {
-    // Créer une invitation (l'utilisateur n'a pas encore de compte)
-    const invitation = await prisma.professorInvitation.upsert({
-      where: { email },
-      create: { email, invitedBy: req.headers['x-user-id'] as string },
-      update: { invitedBy: req.headers['x-user-id'] as string, usedAt: null },
-    });
-    res.json({ invitation, directlyApproved: false, message: 'Invitation créée. L\'utilisateur sera auto-approuvé à l\'inscription.' });
-  }
-});
-
-// PATCH /admin/prof-requests/:id/approve
-router.patch('/prof-requests/:id/approve', async (req: Request, res: Response): Promise<void> => {
-  const request = await prisma.professorRequest.update({
-    where: { id: req.params.id },
-    data: { status: 'approved', reviewedBy: req.headers['x-user-id'] as string, reviewedAt: new Date() },
-  });
-
-  // Mettre à jour les metadata Clerk de l'utilisateur
-  try {
-    const clerkUser = await clerk.users.getUser(request.userId);
-    await clerk.users.updateUser(request.userId, {
-      unsafeMetadata: { ...clerkUser.unsafeMetadata, role: 'professeur', completedOnboarding: true },
-    });
-  } catch (e) {
-    console.error('Clerk update failed:', e);
-  }
-
-  res.json({ request, message: 'Professeur approuvé et notifié.' });
-});
-
-// PATCH /admin/prof-requests/:id/reject
-const rejectSchema = z.object({ reason: z.string().optional() });
-
-router.patch('/prof-requests/:id/reject', async (req: Request, res: Response): Promise<void> => {
-  const { reason } = rejectSchema.parse(req.body);
-  const request = await prisma.professorRequest.update({
-    where: { id: req.params.id },
-    data: {
-      status: 'rejected',
-      reviewedBy: req.headers['x-user-id'] as string,
-      reviewedAt: new Date(),
-      message: reason ?? undefined,
-    },
-  });
-  res.json({ request });
-});
-
-// ── Professeurs approuvés + leurs classes ─────────────────────────
-router.get('/professors', async (_req: Request, res: Response): Promise<void> => {
-  const approved = await prisma.professorRequest.findMany({
-    where: { status: 'approved' },
-    orderBy: { reviewedAt: 'desc' },
-  });
-
-  const withClasses = await Promise.all(approved.map(async (p: typeof approved[number]) => {
-    const classes = await prisma.class.findMany({
-      where: { professorId: p.userId },
-      include: { _count: { select: { members: true, submissions: true } } },
-    });
-    return { ...p, classes };
-  }));
-
-  res.json({ professors: withClasses });
 });
 
 // ── Abonnements ───────────────────────────────────────────────────
@@ -332,22 +217,6 @@ router.get('/flux', async (req: Request, res: Response): Promise<void> => {
       completion_rate: totalSessions > 0 ? Math.round((totalCompleted / totalSessions) * 100) : 0,
     },
   });
-});
-
-// ── Révoquer accès prof ───────────────────────────────────────────
-router.patch('/professors/:userId/revoke', async (req: Request, res: Response): Promise<void> => {
-  const { userId } = req.params;
-  await prisma.professorRequest.updateMany({
-    where: { userId },
-    data: { status: 'rejected' },
-  });
-  try {
-    const clerkUser = await clerk.users.getUser(userId);
-    await clerk.users.updateUser(userId, {
-      unsafeMetadata: { ...clerkUser.unsafeMetadata, role: 'apprenant' },
-    });
-  } catch {}
-  res.json({ ok: true });
 });
 
 // ── Ambassadeurs ─────────────────────────────────────────────────

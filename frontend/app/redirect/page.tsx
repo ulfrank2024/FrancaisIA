@@ -22,12 +22,6 @@ export default function RedirectPage() {
       return;
     }
 
-    const pendingCode = localStorage.getItem('reussirtcf_pending_join_code');
-    if (pendingCode) {
-      router.replace(`/join?code=${pendingCode}`);
-      return;
-    }
-
     const meta = (user.unsafeMetadata ?? {}) as Meta;
 
     if (!meta.completedOnboarding) {
@@ -35,11 +29,7 @@ export default function RedirectPage() {
       return;
     }
 
-    switch (meta.role) {
-      case 'professeur':   router.replace('/prof/dashboard'); break;
-      case 'pending_prof': router.replace('/pending-approval'); break;
-      default:             router.replace('/dashboard');
-    }
+    router.replace('/dashboard');
   }, [isLoaded, user, router]);
 
   return (

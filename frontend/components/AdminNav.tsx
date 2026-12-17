@@ -6,11 +6,10 @@ import { useAuth } from '../lib/auth-context';
 
 const LINKS = [
   { href: '/admin/dashboard',     label: 'Vue globale',    icon: '🏠' },
-  { href: '/admin/professors',    label: 'Professeurs',    icon: '👨‍🏫' },
-  { href: '/admin/ambassadors',    label: 'Ambassadeurs',   icon: '🤝' },
   { href: '/admin/users',         label: 'Utilisateurs',   icon: '👥' },
   { href: '/admin/subscriptions', label: 'Abonnements',    icon: '💳' },
   { href: '/admin/sondages',      label: 'Sondages',       icon: '⭐' },
+  { href: '/admin/ambassadors',    label: 'Ambassadeurs',   icon: '🤝' },
   { href: '/admin/flux',          label: 'Flux',           icon: '📊' },
   { href: '/admin/preview-eo',    label: 'Aperçu EO',      icon: '🎤' },
   { href: '/admin/preview-ee',    label: 'Aperçu EE',      icon: '✍️' },

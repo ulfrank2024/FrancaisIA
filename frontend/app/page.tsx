@@ -698,7 +698,7 @@ export default function Home() {
                 color: 'from-red-600 to-rose-500', border: 'border-red-300',
                 cta: 'bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-700 hover:to-rose-600 text-white',
                 url: process.env.NEXT_PUBLIC_STRIPE_SILVER_URL ?? '/pricing',
-                features: ['Toutes les sections', 'Sessions illimitées', 'Correction IA avancée', 'Examen simulé complet', 'Dashboard progression', 'Soumissions aux profs'],
+                features: ['Toutes les sections', 'Sessions illimitées', 'Correction IA avancée', 'Examen simulé complet', 'Dashboard progression'],
                 missing: ['Accès prioritaire nouveautés'],
                 popular: true,
               },

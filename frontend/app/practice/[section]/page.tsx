@@ -8,7 +8,7 @@ import SophieAvatar, { AvatarMood } from '../../../components/SophieAvatar';
 import ScoreRing from '../../../components/ScoreRing';
 import Spinner from '../../../components/Spinner';
 import { ExamWatermark, ExamSignature, useExamProtection } from '../../../components/ExamProtection';
-import { api, Question, EpreuvSession, CorrectionResult, ClassData } from '../../../lib/api';
+import { api, Question, EpreuvSession, CorrectionResult } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
 import AchievementToast from '../../../components/AchievementToast';
 import { getNewlyUnlocked, loadSavedBadgeIds, saveBadgeIds } from '../../../components/Achievements';
@@ -846,10 +846,8 @@ function PracticePageInner() {
   const [currentTask, setCurrentTask] = useState(0);
   const [taskAnswers, setTaskAnswers] = useState<string[]>(['', '', '']);
   const [taskCorrections, setTaskCorrections] = useState<(CorrectionResult | null)[]>([null, null, null]);
-  const [taskSubmitted, setTaskSubmitted] = useState<boolean[]>([false, false, false]);
   const [correcting, setCorrecting] = useState(false);
   const [correctionError, setCorrectionError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   // Navigation panel mobile
   const [navOpen, setNavOpen] = useState(false);
@@ -861,9 +859,6 @@ function PracticePageInner() {
   const [mood, setMood] = useState<AvatarMood>('idle');
   const [scores, setScores] = useState<number[]>([]);
   const [startTime, setStartTime] = useState(0);
-
-  const [studentClasses, setStudentClasses] = useState<ClassData[]>([]);
-  const [selectedClassId, setSelectedClassId] = useState('');
 
   // Résultats — questions dépliées + onglet actif
   const [expandedQ, setExpandedQ]     = useState<Set<number>>(new Set());
@@ -898,18 +893,6 @@ function PracticePageInner() {
     if (!selectedComboIds || phase !== 'preview' || authLoading || !user) return;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedComboIds, phase, authLoading, user]);
-
-  // Classes
-  useEffect(() => {
-    if (!user || !meta.isWritten) return;
-    getToken().then(token => {
-      if (!token) return;
-      api.classes.listByStudent(user.id, token)
-        .then(r => { setStudentClasses(r.classes); if (r.classes.length === 1) setSelectedClassId(r.classes[0].id); })
-        .catch(() => {});
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, meta.isWritten]);
 
   // Séries EE formation — charge quand on entre dans le sélecteur de sessions
   useEffect(() => {
@@ -1122,7 +1105,6 @@ function PracticePageInner() {
         } catch {}
         setTaskAnswers(restoredAnswers);
         setTaskCorrections([null, null, null]);
-        setTaskSubmitted([false, false, false]);
         setCurrentTask(0);
       } else if (sectionCode === 'CE') {
         const ceRes = await fetch(`${API_BASE}/api/questions/exam-series?section=CE`, {
@@ -1342,20 +1324,9 @@ function PracticePageInner() {
     finally { setCorrecting(false); }
   }
 
-  async function handleSubmitToProf() {
-    if (!task || !taskAnswers[currentTask].trim() || !user) return;
-    setSubmitting(true);
-    try {
-      const token = await getToken();
-      await api.submissions.submit({ studentId: user.id, classId: selectedClassId || undefined, section: sectionCode as 'EE' | 'EO', question: task.question, answer: taskAnswers[currentTask] }, token ?? undefined);
-      setTaskSubmitted(prev => { const n = [...prev]; n[currentTask] = true; return n; });
-      setMood('happy');
-    } catch {} finally { setSubmitting(false); }
-  }
-
   async function handleTaskNext() {
     const correction = taskCorrections[currentTask];
-    const taskScore = taskSubmitted[currentTask] ? 50 : correction ? correction.score : 0;
+    const taskScore = correction ? correction.score : 0;
     const newScores = [...scores, taskScore];
     if (currentTask + 1 >= (session?.tasks.length ?? 0)) { await finishSession(newScores); return; }
     setScores(newScores);
@@ -1363,7 +1334,7 @@ function PracticePageInner() {
     setMood('idle');
   }
 
-  const canAdvanceTask = taskCorrections[currentTask] !== null || taskSubmitted[currentTask];
+  const canAdvanceTask = taskCorrections[currentTask] !== null;
   const answeredCount = Object.keys(answers).length;
   const isUrgent = timeLeft > 0 && timeLeft <= 300;
 
@@ -3732,7 +3703,7 @@ function PracticePageInner() {
               </motion.div>
             </AnimatePresence>
 
-            {!taskCorrections[currentTask] && !taskSubmitted[currentTask] && (
+            {!taskCorrections[currentTask] && (
               <div className="space-y-3">
                 {sectionCode === 'EO' && (
                   <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-2.5 flex items-center gap-2">
@@ -3763,15 +3734,7 @@ function PracticePageInner() {
                   )}
                 </div>
 
-                {studentClasses.length > 1 && (
-                  <select value={selectedClassId} onChange={e => setSelectedClassId(e.target.value)}
-                    className="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-red-400">
-                    <option value="">— Solo —</option>
-                    {studentClasses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
-                )}
-
-                <div className={`grid gap-2 ${studentClasses.length > 0 ? 'sm:grid-cols-2' : ''}`}>
+                <div className="grid gap-2">
                   <div className="flex flex-col gap-1.5">
                     <motion.button onClick={handleCorrectWithSophie} disabled={correcting || !taskAnswers[currentTask].trim()}
                       whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}
@@ -3796,26 +3759,8 @@ function PracticePageInner() {
                       </div>
                     )}
                   </div>
-                  {studentClasses.length > 0 && (
-                    <motion.button onClick={handleSubmitToProf} disabled={submitting || !taskAnswers[currentTask].trim() || (studentClasses.length > 1 && !selectedClassId)}
-                      whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}
-                      className="w-full bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-bold py-3.5 rounded-xl shadow disabled:opacity-50 flex items-center justify-center gap-2 text-sm">
-                      {submitting ? <><Spinner size={18} color="#fff" /> Envoi...</> : '👨‍🏫 Soumettre au professeur'}
-                    </motion.button>
-                  )}
                 </div>
               </div>
-            )}
-
-            {taskSubmitted[currentTask] && !taskCorrections[currentTask] && (
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-6 text-center space-y-2">
-                <div className="text-4xl">📨</div>
-                <h3 className="font-black text-emerald-800">Tâche {task.taskNumber} soumise au professeur</h3>
-                <div className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-600 text-xs font-semibold px-3 py-1.5 rounded-full">
-                  <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />En attente de correction
-                </div>
-              </motion.div>
             )}
 
             {taskCorrections[currentTask] && (
@@ -3869,22 +3814,21 @@ function PracticePageInner() {
                 {[1, 2, 3].map(n => {
                   const i = n - 1;
                   const corrected = taskCorrections[i] !== null;
-                  const submitted = taskSubmitted[i];
                   const isCurrent = currentTask === i;
                   return (
                     <button key={n} onClick={() => setCurrentTask(i)}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all text-sm
                         ${isCurrent ? `bg-gradient-to-r ${meta.color} text-white shadow` :
-                          corrected || submitted ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                          corrected ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
                           'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200'}`}>
                       <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black flex-shrink-0
-                        ${isCurrent ? 'bg-white/20' : corrected || submitted ? 'bg-emerald-400 text-white' : 'bg-slate-200 text-slate-600'}`}>
-                        {corrected || submitted ? '✓' : n}
+                        ${isCurrent ? 'bg-white/20' : corrected ? 'bg-emerald-400 text-white' : 'bg-slate-200 text-slate-600'}`}>
+                        {corrected ? '✓' : n}
                       </span>
                       <div>
                         <div className="font-bold text-xs">Tâche {n}</div>
                         <div className={`text-xs ${isCurrent ? 'text-white/70' : 'opacity-60'}`}>
-                          {isCurrent ? 'En cours' : corrected ? 'Corrigée' : submitted ? 'Soumise' : 'À faire'}
+                          {isCurrent ? 'En cours' : corrected ? 'Corrigée' : 'À faire'}
                         </div>
                       </div>
                     </button>

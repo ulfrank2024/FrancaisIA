@@ -180,7 +180,6 @@ export default function AdminDashboard() {
   const [usersLoading, setUsersLoading] = useState(false);
   const [usersLoaded, setUsersLoaded] = useState(false);
   const [userSearch, setUserSearch]     = useState('');
-  const [userRoleFilter, setUserRoleFilter] = useState<'all' | 'professor' | 'student'>('all');
   const [grantingId, setGrantingId]   = useState<string | null>(null);
   const [revokingId, setRevokingId]   = useState<string | null>(null);
 
@@ -948,12 +947,11 @@ export default function AdminDashboard() {
         {adminTab === 'overview' && (
           <>
             {/* Métriques */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
                 { label: 'Utilisateurs actifs',   value: stats?.totalUsers ?? 0,         icon: '👥', color: 'from-indigo-500 to-violet-500', href: '/admin/users' },
                 { label: 'Sessions TCF totales',   value: stats?.totalSessions ?? 0,      icon: '📊', color: 'from-sky-500 to-cyan-500' },
-                { label: 'Professeurs approuvés',  value: stats?.approvedProfessors ?? 0, icon: '👨‍🏫', color: 'from-emerald-500 to-teal-500', href: '/admin/professors' },
-                { label: 'Classes actives',        value: stats?.totalClasses ?? 0,       icon: '🏫', color: 'from-amber-500 to-orange-500' },
+                { label: 'Abonnés payants',        value: subTotal,                       icon: '💳', color: 'from-emerald-500 to-teal-500', href: '/admin/subscriptions' },
               ].map((s, i) => (
                 <motion.div key={s.label} transition={{ delay: i * 0.07 }}>
                   <StatCard {...s} />
@@ -1064,8 +1062,8 @@ export default function AdminDashboard() {
               </motion.div>
             </div>
 
-            {/* Abonnements + Profs */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Abonnements */}
+            <div className="grid grid-cols-1 gap-6">
               <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
                 className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
                 <div className="flex items-center justify-between mb-5">
@@ -1105,38 +1103,6 @@ export default function AdminDashboard() {
                 )}
               </motion.div>
 
-              <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-                className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                <div className="flex items-center justify-between mb-5">
-                  <h2 className="font-black text-lg">Demandes prof 👨‍🏫</h2>
-                  <Link href="/admin/professors" className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">Gérer →</Link>
-                </div>
-                {(stats?.pendingProfRequests ?? 0) > 0 ? (
-                  <div className="flex items-center gap-4 bg-amber-950/50 border border-amber-800 rounded-xl p-4">
-                    <span className="text-3xl">⏳</span>
-                    <div>
-                      <p className="font-black text-amber-300 text-lg">{stats?.pendingProfRequests} en attente</p>
-                      <Link href="/admin/professors" className="text-xs text-amber-400 hover:underline mt-1 inline-block">Voir et approuver →</Link>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3 bg-emerald-950/30 border border-emerald-900 rounded-xl p-4">
-                    <span className="text-2xl">✅</span>
-                    <div>
-                      <p className="font-bold text-emerald-400 text-sm">Aucune demande en attente</p>
-                      <p className="text-xs text-slate-500 mt-0.5">{stats?.approvedProfessors ?? 0} professeur(s) approuvé(s)</p>
-                    </div>
-                  </div>
-                )}
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <Link href="/admin/professors" className="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 transition-colors rounded-xl px-4 py-3 text-xs font-bold text-slate-300">
-                    📧 Inviter un prof
-                  </Link>
-                  <Link href="/admin/users" className="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 transition-colors rounded-xl px-4 py-3 text-xs font-bold text-slate-300">
-                    👥 Voir les users
-                  </Link>
-                </div>
-              </motion.div>
             </div>
 
             {/* Sessions récentes */}
@@ -3012,14 +2978,6 @@ export default function AdminDashboard() {
                 className="w-full bg-slate-900 border border-slate-800 text-white placeholder-slate-600 rounded-xl pl-11 pr-4 py-3 text-sm outline-none focus:border-violet-500 transition-colors"
               />
             </div>
-            <div className="flex gap-1 bg-slate-900 border border-slate-800 rounded-xl p-1">
-              {([['all', 'Tous'], ['professor', 'Profs'], ['student', 'Étudiants']] as const).map(([val, label]) => (
-                <button key={val} onClick={() => setUserRoleFilter(val)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${userRoleFilter === val ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* Liste utilisateurs */}
@@ -3034,8 +2992,7 @@ export default function AdminDashboard() {
                   .filter(u => {
                     const q = userSearch.toLowerCase();
                     const matchText = !q || u.email.toLowerCase().includes(q) || u.fullName.toLowerCase().includes(q);
-                    const matchRole = userRoleFilter === 'all' || u.role === userRoleFilter;
-                    return matchText && matchRole;
+                    return matchText;
                   })
                   .sort((a, b) => {
                     if (a.plan !== 'free' && b.plan === 'free') return -1;
@@ -3072,9 +3029,6 @@ export default function AdminDashboard() {
                       {/* Plan + action */}
                       <div className="flex items-center gap-3 flex-shrink-0">
                         {/* Badge rôle */}
-                        {u.role === 'professor' && (
-                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-900/60 text-indigo-300 border border-indigo-800">Prof</span>
-                        )}
                         {u.role === 'admin' && (
                           <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-900/60 text-amber-300 border border-amber-800">Admin</span>
                         )}

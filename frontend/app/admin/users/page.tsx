@@ -10,7 +10,6 @@ import { useAuth } from '../../../lib/auth-context';
 
 const ROLE_META: Record<string, { label: string; color: string; icon: string }> = {
   admin:     { label: 'Admin',     icon: '⚡', color: 'bg-yellow-900/60 text-yellow-400 border-yellow-800' },
-  professor: { label: 'Professeur', icon: '👨‍🏫', color: 'bg-emerald-900/60 text-emerald-400 border-emerald-800' },
   student:   { label: 'Étudiant',  icon: '🎓', color: 'bg-slate-800 text-slate-400 border-slate-700' },
 };
 
@@ -31,7 +30,6 @@ export default function AdminUsersPage() {
   const [users, setUsers]           = useState<AdminUser[]>([]);
   const [loading, setLoading]       = useState(true);
   const [search, setSearch]         = useState('');
-  const [filterRole, setFilterRole] = useState('');
   const [filterPlan, setFilterPlan] = useState('');
   const [sortKey, setSortKey]       = useState<SortKey>('recent');
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -70,9 +68,8 @@ export default function AdminUsersPage() {
   );
 
   // Stats
-  const totalProfs   = users.filter(u => u.role === 'professor').length;
   const totalPaid    = users.filter(u => u.plan !== 'free').length;
-  const totalStudents = users.filter(u => u.role !== 'professor' && u.role !== 'admin').length;
+  const totalStudents = users.filter(u => u.role !== 'admin').length;
   const convRate     = users.length > 0 ? Math.round((totalPaid / users.length) * 100) : 0;
 
   // Filter + sort
@@ -80,9 +77,8 @@ export default function AdminUsersPage() {
     .filter(u => {
       const q = search.toLowerCase();
       const matchText = !q || u.fullName.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
-      const matchRole = !filterRole || u.role === filterRole;
       const matchPlan = !filterPlan || u.plan === filterPlan;
-      return matchText && matchRole && matchPlan;
+      return matchText && matchPlan;
     })
     .sort((a, b) => {
       if (sortKey === 'recent') return b.createdAt - a.createdAt;
@@ -104,10 +100,9 @@ export default function AdminUsersPage() {
         </div>
 
         {/* KPIs */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
             { icon: '👥', label: 'Total inscrits',     value: users.length,    color: 'from-slate-400 to-slate-500' },
-            { icon: '👨‍🏫', label: 'Professeurs',       value: totalProfs,      color: 'from-emerald-400 to-teal-500' },
             { icon: '🎓', label: 'Étudiants',          value: totalStudents,   color: 'from-sky-400 to-cyan-500' },
             { icon: '💳', label: `Payants (${convRate}%)`, value: totalPaid,  color: 'from-indigo-400 to-violet-500' },
           ].map((s, i) => (
@@ -128,15 +123,6 @@ export default function AdminUsersPage() {
               className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-sm outline-none focus:border-indigo-500 transition-colors" />
           </div>
           <div className="flex gap-2 flex-wrap">
-            {/* Filtre rôle */}
-            <div className="flex gap-1 bg-slate-900 border border-slate-800 rounded-xl p-1">
-              {([['', 'Tous'], ['professor', 'Profs'], ['student', 'Étudiants']] as const).map(([val, label]) => (
-                <button key={val} onClick={() => setFilterRole(val)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${filterRole === val ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
             {/* Filtre plan */}
             <select value={filterPlan} onChange={e => setFilterPlan(e.target.value)}
               className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-300 outline-none focus:border-indigo-500">

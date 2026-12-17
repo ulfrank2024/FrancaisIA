@@ -210,16 +210,6 @@ app.use('/api/progress', requireAuth, enrichPlan, proxy(PROGRESS_URL, {
   },
 }));
 
-app.use('/api/classes', requireAuth, proxy(PROGRESS_URL, {
-  proxyReqPathResolver: (req) => `/classes${req.url}`,
-  userResHeaderDecorator: fixCORSHeaders,
-}));
-
-app.use('/api/lessons', requireAuth, proxy(PROGRESS_URL, {
-  proxyReqPathResolver: (req) => `/lessons${req.url}`,
-  userResHeaderDecorator: fixCORSHeaders,
-}));
-
 app.get('/api/admin/questions/sessions', requireAuth, proxy(CONTENT_URL, {
   proxyReqPathResolver: (req) => {
     const qs = req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : '';

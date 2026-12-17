@@ -17,9 +17,7 @@ export default function OnboardingPage() {
 
       if (meta.completedOnboarding) {
         router.replace(
-          meta.role === 'admin'      ? '/admin/dashboard'
-          : meta.role === 'professeur' ? '/prof/dashboard'
-          : '/dashboard'
+          meta.role === 'admin' ? '/admin/dashboard' : '/dashboard'
         );
         return;
       }

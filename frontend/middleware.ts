@@ -11,9 +11,7 @@ const isPublicRoute = createRouteMatcher([
   '/formation-eo(.*)',
   '/onboarding',
   '/redirect',
-  '/join',
   '/ambassador/join(.*)',
-  '/pending-approval',
   '/api/webhooks(.*)',
   '/api/contact',
   '/api/report',
@@ -23,7 +21,6 @@ const isPublicRoute = createRouteMatcher([
 ]);
 
 const isAdminRoute = createRouteMatcher(['/admin(.*)']);
-const isProfRoute  = createRouteMatcher(['/prof(.*)']);
 
 export default clerkMiddleware(async (auth, req) => {
   if (isPublicRoute(req)) return;
@@ -36,9 +33,6 @@ export default clerkMiddleware(async (auth, req) => {
       return NextResponse.redirect(new URL('/dashboard', req.url));
     }
   }
-
-  // Prof — vérification du rôle dans le layout (clerkClient trop coûteux ici)
-  // Le layout /prof/layout.tsx fait la vérification fine du rôle
 });
 
 export const config = {
