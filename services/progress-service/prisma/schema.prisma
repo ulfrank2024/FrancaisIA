@@ -236,6 +236,70 @@ model PageEvent {
   @@index([createdAt])
 }
 
+// ── Programme ambassadeurs ────────────────────────────────────────
+model AmbassadorInvitation {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  commissionPct Float     @default(30)
+  token         String    @unique @default(cuid())
+  invitedBy     String    // Clerk userId admin
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([token])
+}
+
+model Ambassador {
+  id            String       @id @default(cuid())
+  userId        String       @unique
+  email         String
+  fullName      String
+  code          String       @unique
+  commissionPct Float        @default(30)
+  paymentInfo   String?      // email Interac
+  status        String       @default("active") // active | paused | inactive
+  createdAt     DateTime     @default(now())
+  referrals     Referral[]
+  commissions   Commission[]
+}
+
+model Referral {
+  id             String       @id @default(cuid())
+  ambassadorId   String
+  referredEmail  String
+  referredUserId String?
+  referredName   String?
+  status         String       @default("registered") // registered | subscribed | churned
+  plan           String?
+  createdAt      DateTime     @default(now())
+  subscribedAt   DateTime?
+  ambassador     Ambassador   @relation(fields: [ambassadorId], references: [id])
+  commissions    Commission[]
+
+  @@index([ambassadorId])
+  @@index([referredEmail])
+}
+
+model Commission {
+  id              String     @id @default(cuid())
+  ambassadorId    String
+  referralId      String
+  amount          Float
+  planAmount      Float
+  pct             Float
+  plan            String?
+  status          String     @default("pending") // pending | paid | cancelled
+  stripeSessionId String?
+  note            String?
+  createdAt       DateTime   @default(now())
+  paidAt          DateTime?
+  ambassador      Ambassador @relation(fields: [ambassadorId], references: [id])
+  referral        Referral   @relation(fields: [referralId], references: [id])
+
+  @@index([ambassadorId])
+  @@index([status])
+}
+
 // Séries d'épreuves générées par l'admin (une entrée par section, upsert)
 model ExamSeriesConfig {
   id        String   @id @default(cuid())

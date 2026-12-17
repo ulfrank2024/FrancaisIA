@@ -57,9 +57,9 @@ export const adminApi = {
     invite: (body: { email: string; commissionPct: number }) =>
       adminRequest<{ ok: boolean; inviteLink: string }>('/ambassadors/invite', { method: 'POST', body: JSON.stringify(body) }),
     patch:  (id: string, body: { commissionPct?: number; status?: string; paymentInfo?: string }) =>
-      adminRequest<{ ambassador: AmbassadorRow }>(`/ambassadors/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+      adminRequest<{ ambassador: AmbassadorRow }>('/ambassadors', { method: 'PATCH', body: JSON.stringify({ id, ...body }) }),
     payAll: (ambassadorId: string) =>
-      adminRequest<{ count: number }>(`/ambassadors/pay/${ambassadorId}`, { method: 'POST', body: JSON.stringify({}) }),
+      adminRequest<{ count: number }>('/ambassadors/pay', { method: 'POST', body: JSON.stringify({ ambassadorId }) }),
     invitations: () =>
       adminRequest<{ invitations: AmbassadorInvitationRow[] }>('/ambassadors/invitations'),
     cancelInvitation: (id: string) =>

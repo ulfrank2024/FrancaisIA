@@ -9,6 +9,7 @@ import lessonRoutes from './routes/lessons';
 import surveyRoutes from './routes/surveys';
 import eventRoutes from './routes/events';
 import internalRoutes from './routes/internal';
+import ambassadorRoutes from './routes/ambassadors';
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use('/lessons', lessonRoutes);
 app.use('/surveys', surveyRoutes);
 app.use('/events', eventRoutes);
 app.use('/internal', internalRoutes);
+app.use('/ambassadors', ambassadorRoutes);
 app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'progress' }));
 
 export default app;

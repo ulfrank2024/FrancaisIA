@@ -7,6 +7,7 @@ import { useAuth } from '../lib/auth-context';
 const LINKS = [
   { href: '/admin/dashboard',     label: 'Vue globale',    icon: '🏠' },
   { href: '/admin/professors',    label: 'Professeurs',    icon: '👨‍🏫' },
+  { href: '/admin/ambassadors',    label: 'Ambassadeurs',   icon: '🤝' },
   { href: '/admin/users',         label: 'Utilisateurs',   icon: '👥' },
   { href: '/admin/subscriptions', label: 'Abonnements',    icon: '💳' },
   { href: '/admin/sondages',      label: 'Sondages',       icon: '⭐' },

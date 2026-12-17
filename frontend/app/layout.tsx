@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import './globals.css';
 import { ClerkProvider } from '@clerk/nextjs';
 import { frFR } from '@clerk/localizations';
+import PageTracker from '../components/PageTracker';
+import RefTracker from '../components/RefTracker';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://reussir-tcf.ca';
 
@@ -129,7 +132,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
           />
         </head>
-        <body>{children}</body>
+        <body>
+          <PageTracker />
+          <Suspense fallback={null}><RefTracker /></Suspense>
+          {children}
+        </body>
       </html>
     </ClerkProvider>
   );

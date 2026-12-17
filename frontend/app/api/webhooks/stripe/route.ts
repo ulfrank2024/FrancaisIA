@@ -90,6 +90,21 @@ export async function POST(req: NextRequest) {
         stripeSessionId:  session.id,
       });
 
+      // Commission ambassadeur si ce user a été parrainé
+      if (session.customer_details?.email) {
+        fetch(`${PROGRESS_URL}/ambassadors/commission`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-internal-key': INTERNAL_KEY },
+          body: JSON.stringify({
+            referredEmail:   session.customer_details.email,
+            plan,
+            stripeSessionId: session.id,
+            referredUserId:  clerkUserId,
+            referredName:    session.customer_details.name ?? undefined,
+          }),
+        }).catch(err => console.error('[Ambassador] Erreur commission:', err));
+      }
+
       const userEmail = session.customer_details?.email;
       const userName  = session.customer_details?.name ?? 'cher(e) apprenant(e)';
       const adminEmail = process.env.ADMIN_EMAIL || 'frranklinlontsi99@gmail.com';

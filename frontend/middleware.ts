@@ -12,11 +12,14 @@ const isPublicRoute = createRouteMatcher([
   '/onboarding',
   '/redirect',
   '/join',
+  '/ambassador/join(.*)',
   '/pending-approval',
   '/api/webhooks(.*)',
   '/api/contact',
   '/api/report',
   '/api/newsletter',
+  '/api/ambassador/invite',
+  '/api/ref/(.*)',
 ]);
 
 const isAdminRoute = createRouteMatcher(['/admin(.*)']);
