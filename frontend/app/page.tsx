@@ -707,7 +707,7 @@ export default function Home() {
                 color: 'from-yellow-400 to-amber-400', border: 'border-yellow-300',
                 cta: 'bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-slate-900',
                 url: process.env.NEXT_PUBLIC_STRIPE_GOLD_URL ?? '/pricing',
-                features: ['Tout Silver inclus', 'Accès prioritaire', 'Corrections prof 48h', 'Sessions live 2×/mois', 'Ressources PDF & audio', 'Support WhatsApp prioritaire'],
+                features: ['Tout Silver inclus', 'Accès prioritaire', 'Sessions live 2×/mois', 'Ressources PDF & audio', 'Support WhatsApp prioritaire'],
                 missing: [],
                 popular: false,
               },

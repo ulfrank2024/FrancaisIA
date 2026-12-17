@@ -66,7 +66,6 @@ const PLANS = [
     features: [
       '✓ Tout le plan Silver inclus',
       '✓ Accès prioritaire aux nouvelles épreuves',
-      '✓ Corrections de professeur en 48h',
       '✓ Sessions de groupe en direct (2/mois)',
       '✓ Ressources exclusives PDF et audio',
       '✓ Support prioritaire par WhatsApp',
