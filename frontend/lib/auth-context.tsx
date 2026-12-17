@@ -24,8 +24,9 @@ export function useAuth() {
       email: user.primaryEmailAddress?.emailAddress ?? '',
       full_name: user.fullName ?? user.firstName ?? 'Utilisateur',
       avatarUrl: user.imageUrl,
-      role: (user.unsafeMetadata?.role as string)
-        ?? (user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID ? 'admin' : undefined),
+      role: user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID
+        ? 'admin'
+        : (user.unsafeMetadata?.role as string) ?? undefined,
     };
   }, [user?.id, user?.primaryEmailAddress?.emailAddress, user?.fullName, user?.firstName, user?.imageUrl, user?.unsafeMetadata]);
 
