@@ -84,7 +84,7 @@ export default function FluxPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex">
+    <div className="min-h-screen bg-slate-950 text-white flex flex-col md:flex-row">
       <AdminNav />
       <div className="flex-1 min-w-0 px-4 sm:px-8 py-8 space-y-6">
 

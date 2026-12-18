@@ -121,25 +121,25 @@ function BankCOInner() {
 
       {/* Sticky header */}
       <div className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-2 sm:gap-3">
           <Link href="/admin/dashboard"
             className="text-slate-400 text-sm font-medium hover:text-slate-600 transition-colors flex items-center gap-1">
             ← Admin
           </Link>
           <div className="px-3 py-1 rounded-full bg-gradient-to-r from-red-600 to-rose-600 text-white text-xs font-bold flex items-center gap-1.5">
-            <span>🎧</span><span>CO · Compréhension Orale</span>
+            <span>🎧</span><span>CO<span className="hidden sm:inline"> · Compréhension Orale</span></span>
           </div>
           <div className="flex-1" />
           <div className={`text-xs font-bold px-3 py-1.5 rounded-xl ${
             pct === 100 ? 'bg-emerald-100 text-emerald-700' :
             pct > 50 ? 'bg-amber-100 text-amber-700' :
             'bg-red-100 text-red-700'
-          }`}>
-            {withAudio}/{total} audio configurés
+          } whitespace-nowrap`}>
+            {withAudio}/{total}<span className="hidden sm:inline"> audio configurés</span>
           </div>
           <button onClick={load}
-            className="text-xs font-bold text-slate-500 hover:text-slate-700 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors">
-            ↻ Actualiser
+            className="text-xs font-bold text-slate-500 hover:text-slate-700 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors whitespace-nowrap">
+            ↻<span className="hidden sm:inline"> Actualiser</span>
           </button>
         </div>
       </div>

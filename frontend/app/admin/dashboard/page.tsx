@@ -889,13 +889,13 @@ export default function AdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex">
+    <div className="min-h-screen bg-slate-950 text-white flex flex-col md:flex-row">
       <AdminNav />
       <div className="flex-1 min-w-0 px-4 sm:px-8 py-8 space-y-8">
 
         {/* Header + Onglets */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-3xl font-black">RéussirTCF Admin ⚡</h1>
               <p className="text-slate-400 mt-1 text-sm">Tableau de bord administrateur</p>
@@ -963,7 +963,7 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
                 className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                <div className="flex items-center justify-between mb-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                   <div>
                     <h2 className="font-black text-lg">Banque de questions 📚</h2>
                     <p className="text-xs text-slate-500 mt-0.5">{questions.length} questions en base</p>
@@ -1230,7 +1230,7 @@ export default function AdminDashboard() {
                   <motion.div key={s.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
                     className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition-colors">
 
-                    <div className="flex items-start gap-3 p-4 cursor-pointer" onClick={() => setEeExpandedId(eeExpandedId === s.id ? null : s.id)}>
+                    <div className="flex flex-wrap sm:flex-nowrap items-start gap-3 p-4 cursor-pointer" onClick={() => setEeExpandedId(eeExpandedId === s.id ? null : s.id)}>
                       {/* Badge tâche */}
                       <div className="flex flex-col gap-1.5 flex-shrink-0 mt-0.5">
                         <span className={`text-xs font-bold px-2.5 py-1 rounded-lg ${TASK_COLORS[s.taskNumber] ?? 'bg-slate-800 text-slate-400'}`}>
@@ -1255,7 +1255,7 @@ export default function AdminDashboard() {
                         <p className="text-sm text-slate-200 line-clamp-2 leading-relaxed">{s.question}</p>
                       </div>
 
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="flex flex-wrap items-center justify-end gap-2 basis-full sm:basis-auto sm:flex-shrink-0">
                         <button
                           onClick={e => { e.stopPropagation(); handleToggleEe(s); }}
                           disabled={togglingEeId === s.id}
@@ -1381,7 +1381,7 @@ export default function AdminDashboard() {
                   <motion.div key={s.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
                     className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition-colors">
 
-                    <div className="flex items-start gap-3 p-4 cursor-pointer" onClick={() => setEoExpandedId(eoExpandedId === s.id ? null : s.id)}>
+                    <div className="flex flex-wrap sm:flex-nowrap items-start gap-3 p-4 cursor-pointer" onClick={() => setEoExpandedId(eoExpandedId === s.id ? null : s.id)}>
                       {/* Session + Tâche badges */}
                       <div className="flex flex-col gap-1.5 flex-shrink-0 mt-0.5">
                         <span className="text-xs font-black px-2.5 py-1 rounded-lg bg-slate-700 text-slate-200">{s.sessionGroup}</span>
@@ -1401,7 +1401,7 @@ export default function AdminDashboard() {
                         <p className="text-sm text-slate-200 line-clamp-2 leading-relaxed">{s.question}</p>
                       </div>
 
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="flex flex-wrap items-center justify-end gap-2 basis-full sm:basis-auto sm:flex-shrink-0">
                         <a href={`/admin/preview-eo?group=${s.sessionGroup}`} target="_blank" rel="noreferrer"
                           onClick={e => e.stopPropagation()}
                           className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-900/60 hover:text-sky-300 text-slate-400 text-xs font-bold transition-colors border border-slate-700 hover:border-sky-700">
@@ -1544,7 +1544,7 @@ export default function AdminDashboard() {
                   <motion.div key={q.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
                     className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition-colors">
 
-                    <div className="flex items-start gap-3 p-4 cursor-pointer" onClick={() => setCoExpandedId(coExpandedId === q.id ? null : q.id)}>
+                    <div className="flex flex-wrap sm:flex-nowrap items-start gap-3 p-4 cursor-pointer" onClick={() => setCoExpandedId(coExpandedId === q.id ? null : q.id)}>
                       <div className="flex-shrink-0 mt-0.5">
                         <span className={`inline-block text-xs font-black px-2.5 py-1 rounded-lg ${LEVEL_COLORS[q.level] ?? 'bg-slate-700 text-slate-200'}`}>
                           {q.level}
@@ -1575,7 +1575,7 @@ export default function AdminDashboard() {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="flex flex-wrap items-center justify-end gap-2 basis-full sm:basis-auto sm:flex-shrink-0">
                         <a href="/admin/bank-co" target="_blank" rel="noreferrer"
                           onClick={e => e.stopPropagation()}
                           className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-900/60 hover:text-sky-300 text-slate-400 text-xs font-bold transition-colors border border-slate-700 hover:border-sky-700">
@@ -1712,7 +1712,7 @@ export default function AdminDashboard() {
                     className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition-colors">
 
                     {/* En-tête ligne */}
-                    <div className="flex items-start gap-3 p-4 cursor-pointer" onClick={() => setExpandedId(expandedId === q.id ? null : q.id)}>
+                    <div className="flex flex-wrap sm:flex-nowrap items-start gap-3 p-4 cursor-pointer" onClick={() => setExpandedId(expandedId === q.id ? null : q.id)}>
                       <div className="flex-shrink-0 mt-0.5">
                         <span className={`inline-block text-xs font-black px-2.5 py-1 rounded-lg ${LEVEL_COLORS[q.level] ?? 'bg-slate-700 text-slate-200'}`}>
                           {q.level}
@@ -1742,7 +1742,7 @@ export default function AdminDashboard() {
                           </div>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="flex flex-wrap items-center justify-end gap-2 basis-full sm:basis-auto sm:flex-shrink-0">
                         <a href={`/admin/preview-ce?id=${q.id}`} target="_blank" rel="noreferrer"
                           onClick={e => e.stopPropagation()}
                           className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-900/60 hover:text-sky-300 text-slate-400 text-xs font-bold transition-colors border border-slate-700 hover:border-sky-700">
@@ -2300,7 +2300,7 @@ export default function AdminDashboard() {
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
 
           {/* Header */}
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-2xl font-black flex items-center gap-2">
                 Formation des épreuves

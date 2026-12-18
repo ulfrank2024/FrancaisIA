@@ -201,12 +201,12 @@ function PreviewEEInner() {
                       className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
 
                       {/* En-tête tâche */}
-                      <div className={`bg-gradient-to-r ${meta.gradient} px-5 py-3 flex items-center justify-between`}>
-                        <div className="flex items-center gap-2">
+                      <div className={`bg-gradient-to-r ${meta.gradient} px-5 py-3 flex flex-wrap items-center justify-between gap-2`}>
+                        <div className="flex items-center gap-2 whitespace-nowrap">
                           <span className="text-white font-black text-sm">{meta.icon} Tâche {task.taskNumber}</span>
                           <span className="text-white/80 text-xs">— {meta.label}</span>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2 [&>span]:whitespace-nowrap">
                           <span className="bg-white/20 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
                             ✏️ {meta.wordMin}–{meta.wordMax} mots
                           </span>
