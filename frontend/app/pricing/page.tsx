@@ -27,7 +27,7 @@ const PLANS = [
       '✗ Simulation examen complet',
       '✗ Accès prioritaire aux nouvelles épreuves',
     ],
-    paymentLink: process.env.NEXT_PUBLIC_STRIPE_BRONZE_URL ?? '#',
+    paymentLink: process.env.NEXT_PUBLIC_STRIPE_BRONZE_URL?.trim() ?? '#',
     popular: false,
   },
   {
@@ -49,7 +49,7 @@ const PLANS = [
       '✓ Suivi de progression et dashboard',
       '✗ Accès prioritaire aux nouvelles épreuves',
     ],
-    paymentLink: process.env.NEXT_PUBLIC_STRIPE_SILVER_URL ?? '#',
+    paymentLink: process.env.NEXT_PUBLIC_STRIPE_SILVER_URL?.trim() ?? '#',
     popular: true,
   },
   {
@@ -71,7 +71,7 @@ const PLANS = [
       '✓ Support prioritaire par WhatsApp',
       '✓ Attestation de préparation officielle',
     ],
-    paymentLink: process.env.NEXT_PUBLIC_STRIPE_GOLD_URL ?? '#',
+    paymentLink: process.env.NEXT_PUBLIC_STRIPE_GOLD_URL?.trim() ?? '#',
     popular: false,
   },
 ];

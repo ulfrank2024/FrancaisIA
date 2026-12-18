@@ -87,8 +87,8 @@ async function alertUnmatchedPayment(opts: { email?: string | null; plan: string
 }
 
 export async function POST(req: NextRequest) {
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2026-05-27.dahlia' });
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
+  const stripe = new Stripe((process.env.STRIPE_SECRET_KEY ?? '').trim(), { apiVersion: '2026-05-27.dahlia' });
+  const webhookSecret = (process.env.STRIPE_WEBHOOK_SECRET ?? '').trim();
 
   PRICE_TO_PLAN[process.env.STRIPE_PRICE_BRONZE ?? ''] = 'bronze';
   PRICE_TO_PLAN[process.env.STRIPE_PRICE_SILVER ?? ''] = 'silver';

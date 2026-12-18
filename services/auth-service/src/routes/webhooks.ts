@@ -19,7 +19,7 @@ interface ClerkUserEvent {
 
 // POST /webhooks/clerk — reçoit les événements Clerk
 router.post('/clerk', async (req: Request, res: Response): Promise<void> => {
-  const webhookSecret = process.env.CLERK_WEBHOOK_SECRET;
+  const webhookSecret = process.env.CLERK_WEBHOOK_SECRET?.trim();
   if (!webhookSecret) {
     res.status(500).json({ error: 'Webhook secret non configuré.' });
     return;

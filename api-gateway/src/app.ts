@@ -9,7 +9,7 @@ import type { IncomingHttpHeaders, IncomingMessage, ClientRequest, OutgoingHttpH
 
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY! });
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', { apiVersion: '2024-04-10' as any });
+const stripe = new Stripe((process.env.STRIPE_SECRET_KEY || '').trim(), { apiVersion: '2024-04-10' as any });
 
 const planCache = new Map<string, { plan: string; expiresAt: number }>();
 
@@ -111,9 +111,9 @@ app.post(
       if (userId) {
         const plan: string | null =
           (session.metadata?.plan as string | undefined) ??
-          (session.payment_link === process.env.STRIPE_PAYMENT_LINK_BRONZE ? 'bronze'
-           : session.payment_link === process.env.STRIPE_PAYMENT_LINK_SILVER ? 'silver'
-           : session.payment_link === process.env.STRIPE_PAYMENT_LINK_GOLD   ? 'gold'
+          (session.payment_link === process.env.STRIPE_PAYMENT_LINK_BRONZE?.trim() ? 'bronze'
+           : session.payment_link === process.env.STRIPE_PAYMENT_LINK_SILVER?.trim() ? 'silver'
+           : session.payment_link === process.env.STRIPE_PAYMENT_LINK_GOLD?.trim()   ? 'gold'
            : null);
 
         if (plan) {

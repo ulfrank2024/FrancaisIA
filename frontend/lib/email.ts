@@ -70,7 +70,7 @@ export async function sendBrevo(opts: {
     console.error(`[Brevo] Destinataire vide — email « ${opts.subject} » non envoyé (ADMIN_EMAIL configuré ?)`);
     return;
   }
-  const key = process.env.BREVO_API_KEY;
+  const key = process.env.BREVO_API_KEY?.trim();
   if (!key) {
     console.log(`[Brevo] BREVO_API_KEY non configuré — email non envoyé (to: ${opts.to})`);
     return;
@@ -79,7 +79,7 @@ export async function sendBrevo(opts: {
     method: 'POST',
     headers: { 'api-key': key, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      sender:      opts.from ?? { name: 'RéussirTCF', email: process.env.BREVO_FROM_EMAIL || 'noreply@reussir-tcf.ca' },
+      sender:      opts.from ?? { name: 'RéussirTCF', email: process.env.BREVO_FROM_EMAIL?.trim() || 'noreply@reussir-tcf.ca' },
       to:          [{ email: opts.to }],
       ...(opts.replyTo ? { replyTo: { email: opts.replyTo } } : {}),
       subject:     opts.subject,

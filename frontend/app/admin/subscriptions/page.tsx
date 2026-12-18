@@ -40,7 +40,11 @@ export default function AdminSubscriptionsPage() {
   const [saving, setSaving]     = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [totalAccounts, setTotalAccounts] = useState<number | null>(null);
-  const [revenue, setRevenue] = useState<{ total: number; month: number; payments: number } | null>(null);
+  const [revenue, setRevenue] = useState<{
+    gross: number; month: number; payments: number; fees: number; net: number;
+    available: number; pending: number; paidOut: number; lastPayout: string | null;
+  } | null>(null);
+  const [revenueError, setRevenueError] = useState(false);
 
   useEffect(() => {
     if (!authLoading && user && user.role !== undefined && user.role !== 'admin') router.push('/dashboard');
@@ -50,7 +54,7 @@ export default function AdminSubscriptionsPage() {
     if (!user) return;
     adminApi.subscriptions().then(r => setSubs(r.subscriptions)).catch(() => {}).finally(() => setLoading(false));
     adminApi.users().then(r => setTotalAccounts(r.users.length)).catch(() => {});
-    fetch('/api/admin/revenue').then(r => r.ok ? r.json() : null).then(d => d && setRevenue(d)).catch(() => {});
+    fetch('/api/admin/revenue').then(r => r.ok ? r.json() : Promise.reject()).then(setRevenue).catch(() => setRevenueError(true));
   };
 
   useEffect(() => { if (user && user.role === 'admin') load(); }, [user]);
@@ -142,20 +146,52 @@ export default function AdminSubscriptionsPage() {
           </div>
         )}
 
-        {/* KPIs revenus */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        {/* Argent réel (Stripe) */}
+        {(() => {
+          const money = (n: number) => n.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' });
+          const v = (n: number | undefined) => revenue && n !== undefined ? money(n) : revenueError ? 'Erreur' : '…';
+          const cards = [
+            { label: 'Encaissé depuis le début', value: v(revenue?.gross), icon: '💵', color: 'from-emerald-400 to-teal-500',
+              sub: revenue ? `${revenue.payments} paiement${revenue.payments !== 1 ? 's' : ''} · ${money(revenue.month)} ce mois-ci` : 'Paiements reçus, remboursements déduits' },
+            { label: 'Frais Stripe', value: v(revenue?.fees), icon: '🧾', color: 'from-rose-400 to-red-500',
+              sub: revenue ? `Il te reste ${money(revenue.net)} après frais` : 'Prélevés par Stripe' },
+            { label: 'Encore chez Stripe', value: revenue ? money(revenue.available + revenue.pending) : v(undefined), icon: '⏳', color: 'from-amber-400 to-orange-500',
+              sub: revenue ? `${money(revenue.available)} disponible · ${money(revenue.pending)} en attente` : 'Pas encore viré' },
+            { label: 'Déjà viré sur ton compte bancaire', value: v(revenue?.paidOut), icon: '🏦', color: 'from-indigo-400 to-violet-500',
+              sub: revenue?.lastPayout ? `Dernier virement le ${new Date(revenue.lastPayout).toLocaleDateString('fr-CA')}` : 'Aucun virement pour l\'instant' },
+          ];
+          return (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {cards.map((c, i) => (
+                  <motion.div key={c.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
+                    className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div className="text-xs text-slate-500 mb-1">{c.icon} {c.label}</div>
+                    <div className={`text-xl font-black bg-gradient-to-r ${c.color} bg-clip-text text-transparent`}>{c.value}</div>
+                    <div className="text-xs text-slate-600 mt-0.5">{c.sub}</div>
+                  </motion.div>
+                ))}
+              </div>
+              <p className="text-xs text-slate-600">
+                Ce que tu as dépensé une fois l&apos;argent arrivé sur ton compte bancaire n&apos;est pas visible ici : Stripe ne voit que jusqu&apos;au virement.
+              </p>
+            </div>
+          );
+        })()}
+
+        {/* Abonnés actifs */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { label: 'Encaissé ce mois', value: revenue ? revenue.month.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' }) : '…', icon: '💵', color: 'from-emerald-400 to-teal-500', sub: 'Paiements Stripe reçus, remboursements déduits' },
-            { label: 'Encaissé depuis le début', value: revenue ? revenue.total.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' }) : '…', icon: '🏦', color: 'from-emerald-400 to-teal-500', sub: revenue ? `${revenue.payments} paiement${revenue.payments !== 1 ? 's' : ''} Stripe` : 'Chargement…' },
-            { label: 'MRR',            value: mrr.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 2 }), icon: '📈', color: 'from-indigo-400 to-violet-500', sub: 'Revenu mensuel récurrent' },
+            { label: 'Prélèvements automatiques prévus', value: `${mrr.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' })} / mois`, icon: '🔁', color: 'from-indigo-400 to-violet-500',
+              sub: 'Moyenne mensuelle des abonnements Silver et Gold en cours (Gold : 49,99 $ tous les 2 mois). Pas encore encaissé.' },
             { label: 'Bronze actifs',  value: bronzePaid.length,  icon: '🥉', color: 'from-orange-400 to-amber-500', sub: 'Paiement unique · 30 jours' },
-            { label: 'Silver + Gold',  value: silverPaid.length + goldPaid.length, icon: '🥇', color: 'from-yellow-400 to-amber-500', sub: `${(silverPaid.length * 29.99 + goldPaid.length * (49.99 / 2)).toFixed(2)} $/mois récurrents` },
+            { label: 'Silver + Gold actifs',  value: silverPaid.length + goldPaid.length, icon: '🥇', color: 'from-yellow-400 to-amber-500', sub: 'Abonnements renouvelés automatiquement' },
           ].map((s, i) => (
             <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
               className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
               <div className="text-xs text-slate-500 mb-1">{s.icon} {s.label}</div>
               <div className={`text-xl font-black bg-gradient-to-r ${s.color} bg-clip-text text-transparent`}>{s.value}</div>
-              <div className="text-xs text-slate-700 mt-0.5">{s.sub}</div>
+              <div className="text-xs text-slate-600 mt-0.5">{s.sub}</div>
             </motion.div>
           ))}
         </div>

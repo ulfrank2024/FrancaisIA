@@ -258,11 +258,11 @@ L'équipe RéussirTCF`;
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: {
-      'api-key':      process.env.BREVO_API_KEY ?? '',
+      'api-key':      (process.env.BREVO_API_KEY ?? '').trim(),
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      sender:      { email: process.env.BREVO_FROM_EMAIL ?? 'noreply@reussir-tcf.ca', name: 'RéussirTCF' },
+      sender:      { email: process.env.BREVO_FROM_EMAIL?.trim() || 'noreply@reussir-tcf.ca', name: 'RéussirTCF' },
       to:          [{ email }],
       subject:     'Invitation à rejoindre RéussirTCF',
       textContent,

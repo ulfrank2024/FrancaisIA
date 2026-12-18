@@ -42,13 +42,13 @@ export function emailTemplate(content: string): string {
 }
 
 export async function sendBrevo(to: string, subject: string, html: string) {
-  const key = process.env.BREVO_API_KEY;
+  const key = process.env.BREVO_API_KEY?.trim();
   if (!key) { console.log(`[Brevo] BREVO_API_KEY non configuré — email non envoyé (to: ${to})`); return; }
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': key, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      sender:      { name: 'RéussirTCF', email: process.env.BREVO_FROM_EMAIL || 'noreply@reussir-tcf.ca' },
+      sender:      { name: 'RéussirTCF', email: process.env.BREVO_FROM_EMAIL?.trim() || 'noreply@reussir-tcf.ca' },
       to:          [{ email: to }],
       subject,
       htmlContent: emailTemplate(html),
