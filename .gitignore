@@ -7,10 +7,10 @@ dist/
 package-lock.json
 
 # Sources brutes de contenu (locales, volumineuses)
-CO/
-EO/
-capture examen comprenesion ecrite/
-epreuve de expression ecrite */
+/CO/
+/EO/
+/capture examen comprenesion ecrite/
+/epreuve de expression ecrite */
 ~$*
-remotion/out/
+/remotion/out/
 *.tmp
