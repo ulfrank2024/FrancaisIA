@@ -28,6 +28,9 @@ export default function RedirectPage() {
       return;
     }
 
+    const pendingPlan = localStorage.getItem('tcf_pending_plan');
+    if (pendingPlan) { localStorage.removeItem('tcf_pending_plan'); router.replace('/pricing'); return; }
+
     router.replace('/dashboard');
   }, [isLoaded, user, router]);
 

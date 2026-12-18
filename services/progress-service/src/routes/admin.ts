@@ -21,6 +21,10 @@ router.use(requireAdmin);
 
 // ── Statistiques globales ─────────────────────────────────────────
 router.get('/stats', async (_req: Request, res: Response): Promise<void> => {
+  await prisma.subscription.updateMany({
+    where: { status: 'active', expiresAt: { lt: new Date() } },
+    data:  { status: 'expired' },
+  });
   const [
     totalResults,
     subscriptions,
@@ -30,7 +34,7 @@ router.get('/stats', async (_req: Request, res: Response): Promise<void> => {
     clerkUsers,
   ] = await Promise.all([
     prisma.result.count(),
-    prisma.subscription.groupBy({ by: ['plan'], _count: true }),
+    prisma.subscription.groupBy({ by: ['plan'], where: { status: 'active', plan: { not: 'free' } }, _count: true }),
     prisma.result.findMany({ orderBy: { createdAt: 'desc' }, take: 10, select: { userId: true, section: true, score: true, correct: true, total: true, durationS: true, createdAt: true } }),
     prisma.result.groupBy({ by: ['section'], _count: true }),
     prisma.result.groupBy({ by: ['section'], _avg: { score: true } }),
@@ -49,6 +53,11 @@ router.get('/stats', async (_req: Request, res: Response): Promise<void> => {
 
 // ── Abonnements ───────────────────────────────────────────────────
 router.get('/subscriptions', async (_req: Request, res: Response): Promise<void> => {
+  // Les abonnements échus repassent en « expired » (aucune tâche planifiée ne le fait)
+  await prisma.subscription.updateMany({
+    where: { status: 'active', expiresAt: { lt: new Date() } },
+    data:  { status: 'expired' },
+  });
   const subs = await prisma.subscription.findMany({ orderBy: { createdAt: 'desc' } });
   res.json({ subscriptions: subs });
 });

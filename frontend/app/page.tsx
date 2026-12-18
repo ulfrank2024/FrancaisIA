@@ -743,8 +743,12 @@ export default function Home() {
                   </ul>
                 </div>
                 <div className="p-6 pt-0">
-                  <a href={user ? `${plan.url}?client_reference_id=${user.id}` : plan.url}
-                    target="_blank" rel="noopener noreferrer"
+                  {/* Non connecté : inscription d'abord, sinon le paiement n'est rattaché à aucun compte */}
+                  <a href={user
+                      ? `${plan.url}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}`
+                      : '/register'}
+                    onClick={() => { if (!user) localStorage.setItem('tcf_pending_plan', plan.name.toLowerCase()); }}
+                    {...(user ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     className={`w-full py-3 rounded-xl font-black text-sm transition-all text-center block ${plan.cta}`}>
                     Choisir {plan.name}
                   </a>

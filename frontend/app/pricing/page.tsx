@@ -194,9 +194,13 @@ export default function PricingPage() {
               </div>
 
               <div className="p-6 pt-0">
+                {/* Non connecté : inscription d'abord, sinon le paiement n'est rattaché à aucun compte */}
                 <a
-                  href={user ? `${plan.paymentLink}?client_reference_id=${user.id}` : plan.paymentLink}
-                  target="_blank" rel="noopener noreferrer"
+                  href={user
+                    ? `${plan.paymentLink}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}`
+                    : '/register'}
+                  onClick={() => { if (!user) localStorage.setItem('tcf_pending_plan', plan.id); }}
+                  {...(user ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   className={`w-full py-3 rounded-xl font-black text-sm transition-all text-center block ${plan.ctaClass}`}>
                   Choisir {plan.name}
                 </a>

@@ -19,7 +19,11 @@ export const dynamic = 'force-dynamic';
 const PROGRESS_URL  = process.env.PROGRESS_SERVICE_URL ?? 'https://progress-service-ulrich-lontsis-projects.vercel.app';
 const INTERNAL_KEY  = (process.env.INTERNAL_SECRET ?? '').trim();
 
-async function syncProgressDB(opts: { userId: string; email: string; plan: string; stripeCustomerId?: string; stripeSessionId?: string }) {
+async function syncProgressDB(opts: {
+  userId: string; email: string; plan: string;
+  status?: 'active' | 'cancelled' | 'expired'; expiresAt?: string;
+  stripeCustomerId?: string; stripeSessionId?: string;
+}) {
   await fetch(`${PROGRESS_URL}/internal/subscription`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-internal-key': INTERNAL_KEY },
@@ -32,6 +36,54 @@ async function syncProgressDB(opts: { userId: string; email: string; plan: strin
 async function patchClerk(clerkUserId: string, patch: Record<string, unknown>) {
   const client = await clerkClient();
   await client.users.updateUserMetadata(clerkUserId, { publicMetadata: patch });
+}
+
+type ClerkUser = Awaited<ReturnType<Awaited<ReturnType<typeof clerkClient>>['users']['getUser']>>;
+
+async function findUserByEmail(email: string | null | undefined): Promise<ClerkUser | null> {
+  if (!email) return null;
+  const client = await clerkClient();
+  const { data } = await client.users.getUserList({ emailAddress: [email.toLowerCase()], limit: 1 });
+  return data[0] ?? null;
+}
+
+// Retrouve le compte d'un client Stripe : d'abord par stripeCustomerId (publicMetadata,
+// toutes les pages), sinon par l'e-mail du client Stripe.
+async function findUserByCustomer(stripe: Stripe, customerId: string): Promise<ClerkUser | null> {
+  const client = await clerkClient();
+  for (let offset = 0; ; offset += 100) {
+    const { data } = await client.users.getUserList({ limit: 100, offset });
+    const hit = data.find(u => (u.publicMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
+    if (hit) return hit;
+    if (data.length < 100) break;
+  }
+  const customer = await stripe.customers.retrieve(customerId);
+  if (customer.deleted) return null;
+  const user = await findUserByEmail(customer.email);
+  if (user) await patchClerk(user.id, { stripeCustomerId: customerId });
+  return user;
+}
+
+async function alertUnmatchedPayment(opts: { email?: string | null; plan: string; sessionId: string; amount?: number | null }) {
+  console.error(`[Stripe] Paiement sans compte associé : ${opts.email ?? '—'} (${opts.plan}, ${opts.sessionId})`);
+  await sendBrevo({
+    to:      process.env.ADMIN_EMAIL ?? '',
+    subject: `⚠️ Paiement reçu SANS compte associé — ${opts.email ?? 'e-mail inconnu'}`,
+    html: `
+      <h2 style="color:#dc2626;margin:0 0 12px">⚠️ Paiement à activer à la main</h2>
+      <p style="color:#374151;line-height:1.6;margin:0 0 16px">
+        Un paiement a été reçu mais aucun compte RéussirTCF ne correspond à l'e-mail du client.
+        Le plan n'a donc pas été activé. Dès que la personne crée son compte, attribue-lui le plan
+        depuis l'admin (Abonnements → Ajouter / modifier).
+      </p>
+      <table style="width:100%;border-collapse:collapse">
+        <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:700">E-mail</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${opts.email ?? '—'}</td></tr>
+        <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:700">Plan</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${PLAN_LABELS[opts.plan] ?? opts.plan}</td></tr>
+        <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:700">Montant</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${opts.amount != null ? (opts.amount / 100).toFixed(2) + ' $' : '—'}</td></tr>
+        <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:700">Session Stripe</td><td style="padding:8px 12px;border:1px solid #e5e7eb;font-family:monospace;font-size:12px">${opts.sessionId}</td></tr>
+      </table>
+    `,
+  }).catch(err => console.error('[Brevo] Alerte paiement sans compte:', err));
 }
 
 export async function POST(req: NextRequest) {
@@ -58,13 +110,21 @@ export async function POST(req: NextRequest) {
     // ── Paiement initial (one-time ou première période d'abonnement) ──
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
-      const clerkUserId = session.client_reference_id;
-      if (!clerkUserId) return NextResponse.json({ received: true });
 
       const lineItems = await stripe.checkout.sessions.listLineItems(session.id, { limit: 5 });
       const priceId   = lineItems.data[0]?.price?.id ?? '';
       const plan      = PRICE_TO_PLAN[priceId] ?? null;
       if (!plan) { console.warn(`Price ID inconnu: ${priceId}`); return NextResponse.json({ received: true }); }
+
+      // Lien de paiement ouvert sans être connecté : pas de client_reference_id.
+      // On retrouve alors le compte par l'e-mail saisi dans Stripe.
+      const clerkUserId = session.client_reference_id
+        ?? (await findUserByEmail(session.customer_details?.email))?.id
+        ?? null;
+      if (!clerkUserId) {
+        await alertUnmatchedPayment({ email: session.customer_details?.email, plan, sessionId: session.id, amount: session.amount_total });
+        return NextResponse.json({ received: true });
+      }
 
       const now = new Date();
       const expiresAt = new Date(now);
@@ -84,6 +144,8 @@ export async function POST(req: NextRequest) {
         userId:           clerkUserId,
         email:            session.customer_details?.email ?? '',
         plan,
+        status:           'active',
+        expiresAt:        expiresAt.toISOString(),
         stripeCustomerId: typeof session.customer === 'string' ? session.customer : undefined,
         stripeSessionId:  session.id,
       });
@@ -182,14 +244,19 @@ export async function POST(req: NextRequest) {
       if (!customerId) return NextResponse.json({ received: true });
 
       // Retrouve le Clerk user via stripeCustomerId
-      const lineItem = invoice.lines?.data?.[0] as { price?: { id?: string } } | undefined;
-      const priceId = lineItem?.price?.id ?? '';
+      // Depuis l'API 2025-03 (basil), le prix d'une ligne de facture est dans pricing.price_details
+      const lineItem = invoice.lines?.data?.[0] as {
+        price?: { id?: string };
+        pricing?: { price_details?: { price?: string | { id?: string } } };
+      } | undefined;
+      const detailsPrice = lineItem?.pricing?.price_details?.price;
+      const priceId = lineItem?.price?.id
+        ?? (typeof detailsPrice === 'string' ? detailsPrice : detailsPrice?.id)
+        ?? '';
       const plan    = PRICE_TO_PLAN[priceId] ?? null;
       if (!plan) return NextResponse.json({ received: true });
 
-      // Recherche le user Clerk par stripeCustomerId (via liste paginée)
-      const allUsers = await (await clerkClient()).users.getUserList({ limit: 500 });
-      const user = allUsers.data.find(u => (u.publicMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
+      const user = await findUserByCustomer(stripe, customerId);
       if (!user) { console.warn(`User Clerk introuvable pour customer ${customerId}`); return NextResponse.json({ received: true }); }
 
       const now = new Date();
@@ -203,6 +270,7 @@ export async function POST(req: NextRequest) {
         subscriptionStatus: 'active',
       });
       console.log(`🔄 Plan "${plan}" renouvelé pour ${user.id} — expire le ${expiresAt.toLocaleDateString('fr-CA')}`);
+      syncProgressDB({ userId: user.id, email: user.emailAddresses[0]?.emailAddress ?? '', plan, status: 'active', expiresAt: expiresAt.toISOString(), stripeCustomerId: customerId });
 
       // Email de renouvellement → utilisateur
       const renewalEmail = user.emailAddresses[0]?.emailAddress;
@@ -246,8 +314,7 @@ export async function POST(req: NextRequest) {
       const customerId = typeof invoice.customer === 'string' ? invoice.customer : null;
       if (!customerId) return NextResponse.json({ received: true });
 
-      const allUsers = await (await clerkClient()).users.getUserList({ limit: 500 });
-      const user = allUsers.data.find(u => (u.publicMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
+      const user = await findUserByCustomer(stripe, customerId);
       if (!user) return NextResponse.json({ received: true });
 
       await patchClerk(user.id, { subscriptionStatus: 'payment_failed' });
@@ -317,13 +384,13 @@ export async function POST(req: NextRequest) {
       const plan    = PRICE_TO_PLAN[priceId] ?? null;
       if (!plan) return NextResponse.json({ received: true });
 
-      const allUsers = await (await clerkClient()).users.getUserList({ limit: 500 });
-      const user = allUsers.data.find(u => (u.publicMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
+      const user = await findUserByCustomer(stripe, customerId);
       if (!user) return NextResponse.json({ received: true });
 
       const now = new Date();
       // current_period_end peut être dans sub ou dans les billing_cycle_anchor selon la version API
-      const rawEnd = (sub as unknown as Record<string, unknown>).current_period_end as number | undefined;
+      const rawEnd = ((sub.items?.data?.[0] as unknown as Record<string, unknown>)?.current_period_end
+        ?? (sub as unknown as Record<string, unknown>).current_period_end) as number | undefined;
       const periodEnd = rawEnd
         ? new Date(rawEnd * 1000)
         : new Date(now.getTime() + (PLAN_DURATION[plan] ?? 30) * 86400_000);
@@ -334,6 +401,9 @@ export async function POST(req: NextRequest) {
         subscriptionStatus: sub.status,
       });
       console.log(`🔁 Plan mis à jour → "${plan}" pour ${user.id}`);
+      if (sub.status === 'active') {
+        syncProgressDB({ userId: user.id, email: user.emailAddresses[0]?.emailAddress ?? '', plan, status: 'active', expiresAt: periodEnd.toISOString(), stripeCustomerId: customerId });
+      }
     }
 
     // ── Annulation ou expiration d'abonnement ──
@@ -342,8 +412,7 @@ export async function POST(req: NextRequest) {
       const customerId = typeof sub.customer === 'string' ? sub.customer : null;
       if (!customerId) return NextResponse.json({ received: true });
 
-      const allUsers = await (await clerkClient()).users.getUserList({ limit: 500 });
-      const user = allUsers.data.find(u => (u.publicMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
+      const user = await findUserByCustomer(stripe, customerId);
       if (!user) return NextResponse.json({ received: true });
 
       await patchClerk(user.id, {
@@ -352,6 +421,7 @@ export async function POST(req: NextRequest) {
         subscriptionEnd:    new Date().toISOString(),
       });
       console.log(`🚫 Abonnement annulé — ${user.id} repassé en plan free`);
+      syncProgressDB({ userId: user.id, email: user.emailAddresses[0]?.emailAddress ?? '', plan: 'free', status: 'cancelled', expiresAt: new Date().toISOString(), stripeCustomerId: customerId });
 
       // Email d'annulation → utilisateur
       const cancelEmail = user.emailAddresses[0]?.emailAddress;

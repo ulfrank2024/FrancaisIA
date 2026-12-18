@@ -36,7 +36,10 @@ export default function OnboardingPage() {
       await fetch('/api/onboarding/complete', { method: 'POST' }).catch(() => {});
 
       setDone(true);
-      setTimeout(() => router.replace('/dashboard'), 2000);
+      // Inscription lancée depuis un bouton « Choisir » : on revient aux tarifs pour payer
+      const pendingPlan = localStorage.getItem('tcf_pending_plan');
+      if (pendingPlan) localStorage.removeItem('tcf_pending_plan');
+      setTimeout(() => router.replace(pendingPlan ? '/pricing' : '/dashboard'), 2000);
     }).catch(() => {});
   }, [isLoaded, user, router]);
 

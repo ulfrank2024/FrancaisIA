@@ -12,13 +12,17 @@ router.post('/subscription', async (req: Request, res: Response): Promise<void> 
     return;
   }
 
-  const { userId, email, plan, stripeCustomerId, stripeSessionId } = req.body as {
+  const { userId, email, plan, status, expiresAt, stripeCustomerId, stripeSessionId } = req.body as {
     userId: string;
     email: string;
     plan: string;
+    status?: 'active' | 'cancelled' | 'expired';
+    expiresAt?: string;
     stripeCustomerId?: string;
     stripeSessionId?: string;
   };
+  const subStatus = status ?? 'active';
+  const expires   = expiresAt ? new Date(expiresAt) : null;
 
   if (!userId || !plan) {
     res.status(400).json({ error: 'userId et plan requis.' });
@@ -30,16 +34,18 @@ router.post('/subscription', async (req: Request, res: Response): Promise<void> 
       where: { userId },
       update: {
         plan: plan as never,
-        email,
-        status: 'active' as never,
-        startedAt: new Date(),
-        expiresAt: null,
+        ...(email ? { email } : {}),
+        status: subStatus as never,
+        // Une annulation ne réécrit pas la date de début de l'abonnement
+        ...(subStatus === 'active' ? { startedAt: new Date() } : {}),
+        expiresAt: expires,
       },
       create: {
         userId,
         email: email || '',
         plan: plan as never,
-        status: 'active' as never,
+        status: subStatus as never,
+        expiresAt: expires,
       },
     });
 

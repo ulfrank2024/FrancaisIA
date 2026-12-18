@@ -39,6 +39,7 @@ export default function AdminSubscriptionsPage() {
   const [form, setForm]         = useState({ userId: '', email: '', plan: 'pro', expiresAt: '' });
   const [saving, setSaving]     = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [totalAccounts, setTotalAccounts] = useState<number | null>(null);
 
   useEffect(() => {
     if (!authLoading && user && user.role !== undefined && user.role !== 'admin') router.push('/dashboard');
@@ -47,6 +48,7 @@ export default function AdminSubscriptionsPage() {
   const load = () => {
     if (!user) return;
     adminApi.subscriptions().then(r => setSubs(r.subscriptions)).catch(() => {}).finally(() => setLoading(false));
+    adminApi.users().then(r => setTotalAccounts(r.users.length)).catch(() => {});
   };
 
   useEffect(() => { if (user && user.role === 'admin') load(); }, [user]);
@@ -76,13 +78,15 @@ export default function AdminSubscriptionsPage() {
   );
 
   // Métriques financières
-  const active      = subs.filter(s => s.status === 'active');
+  // Actif = statut actif ET date de fin non dépassée
+  const active      = subs.filter(s => s.status === 'active' && s.plan !== 'free' && (!s.expiresAt || new Date(s.expiresAt) > new Date()));
   const bronzePaid  = active.filter(s => s.plan === 'bronze');
   const silverPaid  = active.filter(s => s.plan === 'silver');
   const goldPaid    = active.filter(s => s.plan === 'gold');
   const proPaid     = active.filter(s => s.plan === 'pro');
   const annualPaid  = active.filter(s => s.plan === 'annual');
-  const mrr = bronzePaid.length * 14.99 + silverPaid.length * 29.99 + goldPaid.length * (49.99 / 2)
+  // MRR = abonnements récurrents uniquement (Bronze est un paiement unique de 30 jours)
+  const mrr = silverPaid.length * 29.99 + goldPaid.length * (49.99 / 2)
             + proPaid.length * 9.99 + annualPaid.length * (79.99 / 12);
   const arr = mrr * 12;
   const expiringIn7 = active.filter(s => s.expiresAt && daysUntil(s.expiresAt) <= 7 && daysUntil(s.expiresAt) >= 0);
@@ -140,10 +144,10 @@ export default function AdminSubscriptionsPage() {
         {/* KPIs revenus */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { label: 'MRR',            value: mrr.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }), icon: '📈', color: 'from-indigo-400 to-violet-500', sub: 'Revenu mensuel récurrent' },
+            { label: 'MRR',            value: mrr.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 2 }), icon: '📈', color: 'from-indigo-400 to-violet-500', sub: 'Revenu mensuel récurrent' },
             { label: 'ARR',            value: arr.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }), icon: '🏆', color: 'from-emerald-400 to-teal-500', sub: 'Revenu annuel récurrent' },
-            { label: 'Bronze actifs',  value: bronzePaid.length,  icon: '🥉', color: 'from-orange-400 to-amber-500', sub: `${(14.99 * bronzePaid.length).toFixed(0)} $/mois` },
-            { label: 'Silver + Gold',  value: silverPaid.length + goldPaid.length, icon: '🥇', color: 'from-yellow-400 to-amber-500', sub: `${(silverPaid.length * 29.99 + goldPaid.length * 24.99).toFixed(0)} $/mois` },
+            { label: 'Bronze actifs',  value: bronzePaid.length,  icon: '🥉', color: 'from-orange-400 to-amber-500', sub: 'Paiement unique · 30 jours' },
+            { label: 'Silver + Gold',  value: silverPaid.length + goldPaid.length, icon: '🥇', color: 'from-yellow-400 to-amber-500', sub: `${(silverPaid.length * 29.99 + goldPaid.length * (49.99 / 2)).toFixed(2)} $/mois récurrents` },
           ].map((s, i) => (
             <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
               className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
@@ -159,15 +163,17 @@ export default function AdminSubscriptionsPage() {
           <h2 className="text-sm font-black text-slate-300 mb-4">Répartition des plans</h2>
           <div className="space-y-3">
             {(['bronze', 'silver', 'gold', 'free'] as const).map(plan => {
-              const count = active.filter(s => s.plan === plan).length;
-              const total = active.length || 1;
+              // Gratuits = comptes inscrits sans abonnement payant actif
+              const accounts = Math.max(totalAccounts ?? active.length, active.length);
+              const count = plan === 'free' ? accounts - active.length : active.filter(s => s.plan === plan).length;
+              const total = accounts || 1;
               const pct   = Math.round((count / total) * 100);
               const meta  = PLAN_META[plan];
               return (
                 <div key={plan}>
                   <div className="flex items-center justify-between text-xs mb-1.5">
                     <span className="text-slate-300 font-bold">{meta.label}</span>
-                    <span className="text-slate-400">{count} abonné{count !== 1 ? 's' : ''} · <span className="font-black text-white">{pct}%</span></span>
+                    <span className="text-slate-400">{count} {plan === 'free' ? 'compte' : 'abonné'}{count !== 1 ? 's' : ''} · <span className="font-black text-white">{pct}%</span></span>
                   </div>
                   <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
                     <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.7 }}
