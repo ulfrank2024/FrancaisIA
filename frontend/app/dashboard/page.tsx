@@ -46,7 +46,7 @@ export default function DashboardPage() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) { router.push('/login'); return; }
-    const role = user?.role ?? (clerkUser?.unsafeMetadata?.role as string | undefined);
+    const role = user?.role;
     if (role === 'admin') { router.replace('/admin/dashboard'); return; }
     if (clerkUser && !clerkUser.unsafeMetadata?.completedOnboarding) {
       router.replace('/onboarding');

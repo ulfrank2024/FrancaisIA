@@ -71,9 +71,8 @@ router.post('/subscriptions', async (req: Request, res: Response): Promise<void>
 
   // Synchroniser le plan dans les metadata Clerk pour que le client voit le changement immédiatement
   try {
-    const clerkUser = await clerk.users.getUser(userId);
-    await clerk.users.updateUser(userId, {
-      unsafeMetadata: { ...clerkUser.unsafeMetadata, plan },
+    await clerk.users.updateUserMetadata(userId, {
+      publicMetadata: { plan, subscriptionStatus: 'active', subscriptionEnd: expiresAt ?? null },
     });
   } catch (e) {
     console.error('[subscriptions] Clerk metadata sync failed:', e);
@@ -90,9 +89,8 @@ router.delete('/subscriptions/:userId', async (req: Request, res: Response): Pro
     data: { plan: 'free', status: 'cancelled' },
   });
   try {
-    const clerkUser = await clerk.users.getUser(userId);
-    await clerk.users.updateUser(userId, {
-      unsafeMetadata: { ...clerkUser.unsafeMetadata, plan: 'free' },
+    await clerk.users.updateUserMetadata(userId, {
+      publicMetadata: { plan: 'free', subscriptionStatus: 'cancelled' },
     });
   } catch (e) {
     console.error('[subscriptions] Clerk revoke failed:', e);
@@ -111,7 +109,7 @@ router.get('/users', async (_req: Request, res: Response): Promise<void> => {
       id: u.id,
       email: u.emailAddresses[0]?.emailAddress,
       fullName: `${u.firstName ?? ''} ${u.lastName ?? ''}`.trim(),
-      role: (u.unsafeMetadata as Record<string, string>)?.role ?? 'apprenant',
+      role: u.id === process.env.ADMIN_USER_ID ? 'admin' : 'apprenant',
       createdAt: u.createdAt,
       plan: subMap[u.id] ?? 'free',
     })),

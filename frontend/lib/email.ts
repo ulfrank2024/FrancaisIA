@@ -66,6 +66,10 @@ export async function sendBrevo(opts: {
   replyTo?: string;
   from?:    { name: string; email: string };
 }) {
+  if (!opts.to) {
+    console.error(`[Brevo] Destinataire vide — email « ${opts.subject} » non envoyé (ADMIN_EMAIL configuré ?)`);
+    return;
+  }
   const key = process.env.BREVO_API_KEY;
   if (!key) {
     console.log(`[Brevo] BREVO_API_KEY non configuré — email non envoyé (to: ${opts.to})`);

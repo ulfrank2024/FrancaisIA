@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   let reminded = 0;
 
   for (const user of users) {
-    const meta = (user.unsafeMetadata ?? {}) as Record<string, unknown>;
+    const meta = (user.publicMetadata ?? {}) as Record<string, unknown>;
     const plan   = meta.plan as string | undefined;
     const endStr = meta.subscriptionEnd as string | undefined;
     const status = meta.subscriptionStatus as string | undefined;

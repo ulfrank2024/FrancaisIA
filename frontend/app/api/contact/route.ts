@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
   }
 
   const { name, email, subject, message } = parsed.data;
-  const adminEmail = process.env.ADMIN_EMAIL || 'frranklinlontsi99@gmail.com';
+  const adminEmail = process.env.ADMIN_EMAIL ?? '';
 
   try {
     await sendBrevo({

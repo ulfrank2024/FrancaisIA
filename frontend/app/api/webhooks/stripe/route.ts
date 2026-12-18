@@ -27,13 +27,11 @@ async function syncProgressDB(opts: { userId: string; email: string; plan: strin
   }).catch(err => console.error('[Stripe] Erreur sync DB:', err));
 }
 
+// Données d'abonnement dans publicMetadata : lisible par le client, modifiable
+// uniquement côté serveur (unsafeMetadata, lui, est modifiable par l'utilisateur).
 async function patchClerk(clerkUserId: string, patch: Record<string, unknown>) {
   const client = await clerkClient();
-  const user = await client.users.getUser(clerkUserId);
-  const existing = (user.unsafeMetadata ?? {}) as Record<string, unknown>;
-  await client.users.updateUser(clerkUserId, {
-    unsafeMetadata: { ...existing, ...patch },
-  });
+  await client.users.updateUserMetadata(clerkUserId, { publicMetadata: patch });
 }
 
 export async function POST(req: NextRequest) {
@@ -107,7 +105,7 @@ export async function POST(req: NextRequest) {
 
       const userEmail = session.customer_details?.email;
       const userName  = session.customer_details?.name ?? 'cher(e) apprenant(e)';
-      const adminEmail = process.env.ADMIN_EMAIL || 'frranklinlontsi99@gmail.com';
+      const adminEmail = process.env.ADMIN_EMAIL ?? '';
 
       // Email de confirmation d'abonnement → utilisateur
       if (userEmail) {
@@ -191,7 +189,7 @@ export async function POST(req: NextRequest) {
 
       // Recherche le user Clerk par stripeCustomerId (via liste paginée)
       const allUsers = await (await clerkClient()).users.getUserList({ limit: 500 });
-      const user = allUsers.data.find(u => (u.unsafeMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
+      const user = allUsers.data.find(u => (u.publicMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
       if (!user) { console.warn(`User Clerk introuvable pour customer ${customerId}`); return NextResponse.json({ received: true }); }
 
       const now = new Date();
@@ -249,7 +247,7 @@ export async function POST(req: NextRequest) {
       if (!customerId) return NextResponse.json({ received: true });
 
       const allUsers = await (await clerkClient()).users.getUserList({ limit: 500 });
-      const user = allUsers.data.find(u => (u.unsafeMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
+      const user = allUsers.data.find(u => (u.publicMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
       if (!user) return NextResponse.json({ received: true });
 
       await patchClerk(user.id, { subscriptionStatus: 'payment_failed' });
@@ -285,7 +283,7 @@ export async function POST(req: NextRequest) {
       }
 
       // Notification admin → paiement échoué
-      const adminEmailFailed = process.env.ADMIN_EMAIL || 'frranklinlontsi99@gmail.com';
+      const adminEmailFailed = process.env.ADMIN_EMAIL ?? '';
       sendBrevo({
         to:      adminEmailFailed,
         subject: `⚠️ Paiement échoué — ${failedEmail ?? user.id}`,
@@ -320,7 +318,7 @@ export async function POST(req: NextRequest) {
       if (!plan) return NextResponse.json({ received: true });
 
       const allUsers = await (await clerkClient()).users.getUserList({ limit: 500 });
-      const user = allUsers.data.find(u => (u.unsafeMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
+      const user = allUsers.data.find(u => (u.publicMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
       if (!user) return NextResponse.json({ received: true });
 
       const now = new Date();
@@ -345,7 +343,7 @@ export async function POST(req: NextRequest) {
       if (!customerId) return NextResponse.json({ received: true });
 
       const allUsers = await (await clerkClient()).users.getUserList({ limit: 500 });
-      const user = allUsers.data.find(u => (u.unsafeMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
+      const user = allUsers.data.find(u => (u.publicMetadata as Record<string, unknown>)?.stripeCustomerId === customerId);
       if (!user) return NextResponse.json({ received: true });
 
       await patchClerk(user.id, {

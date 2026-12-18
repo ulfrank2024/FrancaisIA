@@ -26,14 +26,14 @@ async function enrichPlan(req: Request, _res: Response, next: NextFunction): Pro
 
   try {
     const user = await clerk.users.getUser(userId);
-    const plan   = (user.unsafeMetadata?.plan as string) ?? 'free';
-    const subEnd = user.unsafeMetadata?.subscriptionEnd as string | undefined;
+    const plan   = (user.publicMetadata?.plan as string) ?? 'free';
+    const subEnd = user.publicMetadata?.subscriptionEnd as string | undefined;
 
     let effectivePlan = plan;
     if (plan !== 'free' && subEnd && new Date(subEnd) < new Date()) {
       effectivePlan = 'free';
-      clerk.users.updateUser(userId, {
-        unsafeMetadata: { ...user.unsafeMetadata, plan: 'free' },
+      clerk.users.updateUserMetadata(userId, {
+        publicMetadata: { plan: 'free' },
       }).catch(err => console.error('[Plan] Erreur rétrogradation:', err));
     }
 
@@ -54,6 +54,18 @@ const allowedOrigins = (process.env.ALLOWED_ORIGIN || 'http://localhost:3001')
   .split(',').map(s => s.trim());
 
 const app = express();
+
+const INTERNAL_SECRET = process.env.INTERNAL_SECRET || '';
+
+// Les en-têtes d'identité ne doivent JAMAIS venir du client : on les supprime,
+// puis requireAuth / enrichPlan les recalculent à partir du jeton Clerk vérifié.
+// La clé interne est ajoutée à toutes les requêtes relayées vers les services.
+app.use((req, _res, next) => {
+  delete req.headers['x-user-id'];
+  delete req.headers['x-user-plan'];
+  req.headers['x-internal-key'] = INTERNAL_SECRET;
+  next();
+});
 
 app.use(helmet());
 
@@ -106,7 +118,7 @@ app.post(
 
         if (plan) {
           try {
-            await clerk.users.updateUser(userId, { unsafeMetadata: { plan } });
+            await clerk.users.updateUserMetadata(userId, { publicMetadata: { plan } });
             planCache.delete(userId);
           } catch (err) {
             console.error('[Stripe] Erreur mise à jour Clerk:', err);
@@ -120,7 +132,7 @@ app.post(
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'x-internal-key': process.env.INTERNAL_SECRET || '',
+              'x-internal-key': INTERNAL_SECRET,
             },
             body: JSON.stringify({
               userId,
@@ -234,7 +246,7 @@ app.post('/api/admin/questions/exam-series', requireAuth, async (req: Request, r
   try {
     const upstream = await fetch(`${CONTENT_URL}/questions/admin/exam-series`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-user-id': req.headers['x-user-id'] as string || '' },
+      headers: { 'Content-Type': 'application/json', 'x-user-id': req.headers['x-user-id'] as string || '', 'x-internal-key': INTERNAL_SECRET },
       body: JSON.stringify(req.body),
     });
     const data = await upstream.json();

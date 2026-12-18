@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   }
 
   const { category, description, email, url } = parsed.data;
-  const adminEmail = process.env.ADMIN_EMAIL || 'frranklinlontsi99@gmail.com';
+  const adminEmail = process.env.ADMIN_EMAIL ?? '';
   const label = CATEGORY_LABELS[category] ?? category;
 
   try {

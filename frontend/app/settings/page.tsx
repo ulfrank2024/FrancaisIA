@@ -106,13 +106,13 @@ export default function SettingsPage() {
   const [saved, setSaved] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  type UserMeta = {
-    plan?: PlanKey; subscriptionStart?: string; subscriptionEnd?: string; examDate?: string;
-    role?: string;
-  };
+  type BillingMeta = { plan?: PlanKey; subscriptionStart?: string; subscriptionEnd?: string };
+  type PrefsMeta   = { examDate?: string };
 
-  const meta = (user?.unsafeMetadata ?? {}) as UserMeta;
-  const plan = (meta.plan ?? 'free') as PlanKey;
+  // Abonnement : publicMetadata (écrit par le serveur). Préférences : unsafeMetadata.
+  const billing = (user?.publicMetadata ?? {}) as BillingMeta;
+  const meta    = (user?.unsafeMetadata ?? {}) as PrefsMeta;
+  const plan = (billing.plan ?? 'free') as PlanKey;
   const planInfo = PLAN_DETAILS[plan];
 
   const [localExamDate, setLocalExamDate] = useState(meta.examDate ?? '');
@@ -128,14 +128,14 @@ export default function SettingsPage() {
   async function handleSaveExamDate() {
     setSaving(true); setSaved(false);
     try {
-      await user?.update({ unsafeMetadata: { ...meta, examDate: localExamDate } });
+      await user?.update({ unsafeMetadata: { ...user.unsafeMetadata, examDate: localExamDate } });
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } finally { setSaving(false); }
   }
 
-  const subStart = meta.subscriptionStart;
-  const subEnd = meta.subscriptionEnd;
+  const subStart = billing.subscriptionStart;
+  const subEnd = billing.subscriptionEnd;
   const remaining = subEnd ? daysRemaining(subEnd) : null;
   const elapsed = subStart ? daysElapsed(subStart) : null;
   const totalDays = planInfo.duration;

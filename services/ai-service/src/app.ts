@@ -3,10 +3,12 @@ import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import aiRoutes from './routes/ai';
+import { requireInternal } from './middleware/requireInternal';
 
 const app = express();
 
 app.use(helmet());
+app.use(requireInternal);
 app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*' }));
 app.use(express.json({ limit: '50kb' }));
 app.use(rateLimit({

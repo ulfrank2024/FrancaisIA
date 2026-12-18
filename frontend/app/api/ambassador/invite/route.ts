@@ -8,7 +8,9 @@ export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get('token');
   if (!token) return NextResponse.json({ error: 'Token manquant' }, { status: 400 });
 
-  const r = await fetch(`${PROGRESS_URL}/ambassadors/invite/${token}`);
+  const r = await fetch(`${PROGRESS_URL}/ambassadors/invite/${encodeURIComponent(token)}`, {
+    headers: { 'x-internal-key': INTERNAL_KEY },
+  });
   const d = await r.json();
   return NextResponse.json(d, { status: r.status });
 }

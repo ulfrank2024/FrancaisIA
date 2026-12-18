@@ -17,7 +17,7 @@ export default function OnboardingPage() {
 
       if (meta.completedOnboarding) {
         router.replace(
-          meta.role === 'admin' ? '/admin/dashboard' : '/dashboard'
+          user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID ? '/admin/dashboard' : '/dashboard'
         );
         return;
       }

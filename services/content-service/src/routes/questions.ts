@@ -121,7 +121,7 @@ router.get('/session', async (req: Request, res: Response): Promise<void> => {
         try {
           const r = await fetch(`${AI_URL}/ai/generate-eo`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-internal-key': process.env.INTERNAL_SECRET ?? '' },
             body: JSON.stringify({ taskNumber, usedThemes }),
           });
           if (!r.ok) return null;

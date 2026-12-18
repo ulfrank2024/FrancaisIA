@@ -8,10 +8,12 @@ import surveyRoutes from './routes/surveys';
 import eventRoutes from './routes/events';
 import internalRoutes from './routes/internal';
 import ambassadorRoutes from './routes/ambassadors';
+import { requireInternal } from './middleware/requireInternal';
 
 const app = express();
 
 app.use(helmet());
+app.use(requireInternal);
 app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*' }));
 app.use(express.json({ limit: '100kb' }));
 app.use(rateLimit({ windowMs: 60_000, max: process.env.NODE_ENV === 'production' ? 200 : 100_000 }));

@@ -16,7 +16,7 @@ export async function POST() {
   }
 
   await client.users.updateUser(userId, {
-    unsafeMetadata: { ...meta, role: 'apprenant', completedOnboarding: true },
+    unsafeMetadata: { ...meta, completedOnboarding: true },
   });
 
   const email    = user.emailAddresses[0]?.emailAddress;

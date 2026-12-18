@@ -24,22 +24,21 @@ export function useAuth() {
       email: user.primaryEmailAddress?.emailAddress ?? '',
       full_name: user.fullName ?? user.firstName ?? 'Utilisateur',
       avatarUrl: user.imageUrl,
-      role: user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID
-        ? 'admin'
-        : (user.unsafeMetadata?.role as string) ?? undefined,
+      // L'admin est reconnu uniquement par son ID ; tous les autres sont apprenants.
+      role: user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID ? 'admin' : 'apprenant',
     };
-  }, [user?.id, user?.primaryEmailAddress?.emailAddress, user?.fullName, user?.firstName, user?.imageUrl, user?.unsafeMetadata]);
+  }, [user?.id, user?.primaryEmailAddress?.emailAddress, user?.fullName, user?.firstName, user?.imageUrl]);
 
-  // Plan depuis Clerk unsafeMetadata — mis à jour par le webhook Stripe
+  // Plan depuis Clerk publicMetadata — écrit uniquement côté serveur (webhook Stripe, admin)
   // Si subscriptionEnd est dépassé, on retombe sur free côté client aussi
   const userPlan = useMemo<string>(() => {
     if (!user) return 'free';
-    const plan   = (user.unsafeMetadata?.plan as string) ?? 'free';
+    const plan   = (user.publicMetadata?.plan as string) ?? 'free';
     if (plan === 'free') return 'free';
-    const subEnd = user.unsafeMetadata?.subscriptionEnd as string | undefined;
+    const subEnd = user.publicMetadata?.subscriptionEnd as string | undefined;
     if (subEnd && new Date(subEnd) < new Date()) return 'free';
     return plan;
-  }, [user?.unsafeMetadata]);
+  }, [user?.publicMetadata]);
 
   async function logout() {
     await signOut();

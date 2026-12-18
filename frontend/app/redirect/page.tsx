@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 
 type Meta = {
-  role?: string;
   completedOnboarding?: boolean;
 };
 
