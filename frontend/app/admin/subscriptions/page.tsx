@@ -40,6 +40,7 @@ export default function AdminSubscriptionsPage() {
   const [saving, setSaving]     = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [totalAccounts, setTotalAccounts] = useState<number | null>(null);
+  const [revenue, setRevenue] = useState<{ total: number; month: number; payments: number } | null>(null);
 
   useEffect(() => {
     if (!authLoading && user && user.role !== undefined && user.role !== 'admin') router.push('/dashboard');
@@ -49,6 +50,7 @@ export default function AdminSubscriptionsPage() {
     if (!user) return;
     adminApi.subscriptions().then(r => setSubs(r.subscriptions)).catch(() => {}).finally(() => setLoading(false));
     adminApi.users().then(r => setTotalAccounts(r.users.length)).catch(() => {});
+    fetch('/api/admin/revenue').then(r => r.ok ? r.json() : null).then(d => d && setRevenue(d)).catch(() => {});
   };
 
   useEffect(() => { if (user && user.role === 'admin') load(); }, [user]);
@@ -88,7 +90,6 @@ export default function AdminSubscriptionsPage() {
   // MRR = abonnements récurrents uniquement (Bronze est un paiement unique de 30 jours)
   const mrr = silverPaid.length * 29.99 + goldPaid.length * (49.99 / 2)
             + proPaid.length * 9.99 + annualPaid.length * (79.99 / 12);
-  const arr = mrr * 12;
   const expiringIn7 = active.filter(s => s.expiresAt && daysUntil(s.expiresAt) <= 7 && daysUntil(s.expiresAt) >= 0);
   const failed     = subs.filter(s => (s.status as string) === 'payment_failed');
 
@@ -142,10 +143,11 @@ export default function AdminSubscriptionsPage() {
         )}
 
         {/* KPIs revenus */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           {[
+            { label: 'Encaissé ce mois', value: revenue ? revenue.month.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' }) : '…', icon: '💵', color: 'from-emerald-400 to-teal-500', sub: 'Paiements Stripe reçus, remboursements déduits' },
+            { label: 'Encaissé depuis le début', value: revenue ? revenue.total.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' }) : '…', icon: '🏦', color: 'from-emerald-400 to-teal-500', sub: revenue ? `${revenue.payments} paiement${revenue.payments !== 1 ? 's' : ''} Stripe` : 'Chargement…' },
             { label: 'MRR',            value: mrr.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 2 }), icon: '📈', color: 'from-indigo-400 to-violet-500', sub: 'Revenu mensuel récurrent' },
-            { label: 'ARR',            value: arr.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }), icon: '🏆', color: 'from-emerald-400 to-teal-500', sub: 'Revenu annuel récurrent' },
             { label: 'Bronze actifs',  value: bronzePaid.length,  icon: '🥉', color: 'from-orange-400 to-amber-500', sub: 'Paiement unique · 30 jours' },
             { label: 'Silver + Gold',  value: silverPaid.length + goldPaid.length, icon: '🥇', color: 'from-yellow-400 to-amber-500', sub: `${(silverPaid.length * 29.99 + goldPaid.length * (49.99 / 2)).toFixed(2)} $/mois récurrents` },
           ].map((s, i) => (
