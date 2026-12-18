@@ -4,7 +4,7 @@ import { prisma } from '../db/prisma';
 
 const router = Router();
 
-const INTERNAL_KEY = process.env.INTERNAL_SECRET ?? '';
+const INTERNAL_KEY = (process.env.INTERNAL_SECRET ?? '').trim();
 const PLAN_PRICES: Record<string, number> = {
   bronze: 14.99,
   silver: 29.99,

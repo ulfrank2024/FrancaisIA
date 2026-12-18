@@ -17,7 +17,7 @@ const PRICE_TO_PLAN: Record<string, string> = {};
 export const dynamic = 'force-dynamic';
 
 const PROGRESS_URL  = process.env.PROGRESS_SERVICE_URL ?? 'https://progress-service-ulrich-lontsis-projects.vercel.app';
-const INTERNAL_KEY  = process.env.INTERNAL_SECRET ?? '';
+const INTERNAL_KEY  = (process.env.INTERNAL_SECRET ?? '').trim();
 
 async function syncProgressDB(opts: { userId: string; email: string; plan: string; stripeCustomerId?: string; stripeSessionId?: string }) {
   await fetch(`${PROGRESS_URL}/internal/subscription`, {

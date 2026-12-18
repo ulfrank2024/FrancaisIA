@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const PROGRESS_URL = process.env.PROGRESS_SERVICE_URL ?? 'https://progress-service-ulrich-lontsis-projects.vercel.app';
-const INTERNAL_KEY = process.env.INTERNAL_SECRET ?? '';
+const INTERNAL_KEY = (process.env.INTERNAL_SECRET ?? '').trim();
 
 // Valide un token d'invitation (appelé depuis la page /ambassador/join côté client)
 export async function GET(req: NextRequest) {

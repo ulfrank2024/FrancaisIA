@@ -55,7 +55,7 @@ const allowedOrigins = (process.env.ALLOWED_ORIGIN || 'http://localhost:3001')
 
 const app = express();
 
-const INTERNAL_SECRET = process.env.INTERNAL_SECRET || '';
+const INTERNAL_SECRET = (process.env.INTERNAL_SECRET || '').trim();
 
 // Les en-têtes d'identité ne doivent JAMAIS venir du client : on les supprime,
 // puis requireAuth / enrichPlan les recalculent à partir du jeton Clerk vérifié.

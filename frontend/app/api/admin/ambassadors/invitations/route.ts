@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 
 const PROGRESS_URL  = process.env.PROGRESS_SERVICE_URL ?? 'https://progress-service-ulrich-lontsis-projects.vercel.app';
-const INTERNAL_KEY  = process.env.INTERNAL_SECRET ?? '';
+const INTERNAL_KEY  = (process.env.INTERNAL_SECRET ?? '').trim();
 const ADMIN_USER_ID = process.env.ADMIN_USER_ID ?? '';
 
 async function assertAdmin() {

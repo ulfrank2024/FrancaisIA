@@ -3,7 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import { z } from 'zod';
 
 const PROGRESS_URL  = process.env.PROGRESS_SERVICE_URL ?? 'https://progress-service-ulrich-lontsis-projects.vercel.app';
-const INTERNAL_KEY  = process.env.INTERNAL_SECRET ?? '';
+const INTERNAL_KEY  = (process.env.INTERNAL_SECRET ?? '').trim();
 const ADMIN_USER_ID = process.env.ADMIN_USER_ID ?? '';
 
 export async function POST(req: NextRequest) {

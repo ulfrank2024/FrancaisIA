@@ -3,7 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import { z } from 'zod';
 
 const PROGRESS_URL = process.env.PROGRESS_SERVICE_URL ?? 'https://progress-service-ulrich-lontsis-projects.vercel.app';
-const INTERNAL_KEY = process.env.INTERNAL_SECRET ?? '';
+const INTERNAL_KEY = (process.env.INTERNAL_SECRET ?? '').trim();
 
 const schema = z.object({
   paymentInfo: z.string().email('Adresse courriel invalide').max(200),

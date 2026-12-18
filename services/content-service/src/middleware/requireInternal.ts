@@ -8,9 +8,9 @@ import { timingSafeEqual } from 'crypto';
 export function requireInternal(req: Request, res: Response, next: NextFunction): void {
   if (req.path === '/health') { next(); return; }
 
-  const secret = process.env.INTERNAL_SECRET;
+  const secret = process.env.INTERNAL_SECRET?.trim();
   const given  = req.headers['x-internal-key'];
-  if (!secret || typeof given !== 'string' || !safeEqual(given, secret)) {
+  if (!secret || typeof given !== 'string' || !safeEqual(given.trim(), secret)) {
     res.status(403).json({ error: 'Accès interdit.' });
     return;
   }
