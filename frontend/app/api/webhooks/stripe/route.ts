@@ -152,7 +152,7 @@ export async function POST(req: NextRequest) {
 
       // Commission ambassadeur si ce user a été parrainé
       if (session.customer_details?.email) {
-        fetch(`${PROGRESS_URL}/ambassadors/commission`, {
+        await fetch(`${PROGRESS_URL}/ambassadors/commission`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-internal-key': INTERNAL_KEY },
           body: JSON.stringify({
@@ -272,6 +272,23 @@ export async function POST(req: NextRequest) {
       });
       console.log(`🔄 Plan "${plan}" renouvelé pour ${user.id} — expire le ${expiresAt.toLocaleDateString('fr-CA')}`);
       syncProgressDB({ userId: user.id, email: user.emailAddresses[0]?.emailAddress ?? '', plan, status: 'active', expiresAt: expiresAt.toISOString(), stripeCustomerId: customerId });
+
+      // Commission ambassadeur sur chaque renouvellement (clé d'idempotence = id de la facture)
+      const primaryEmail = (user.emailAddresses.find(e => e.id === user.primaryEmailAddressId) ?? user.emailAddresses[0])?.emailAddress;
+      if (primaryEmail && invoice.id) {
+        await fetch(`${PROGRESS_URL}/ambassadors/commission`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-internal-key': INTERNAL_KEY },
+          body: JSON.stringify({
+            referredEmail:   primaryEmail,
+            referredUserId:  user.id,
+            plan,
+            stripeSessionId: invoice.id,
+            amountPaid:      typeof invoice.amount_paid === 'number' ? invoice.amount_paid / 100 : undefined,
+            renewal:         true,
+          }),
+        }).catch(err => console.error('[Ambassador] Erreur commission renouvellement:', err));
+      }
 
       // Email de renouvellement → utilisateur
       const renewalEmail = user.emailAddresses[0]?.emailAddress;

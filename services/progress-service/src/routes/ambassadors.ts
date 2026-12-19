@@ -173,10 +173,11 @@ router.post('/commission', requireInternal, async (req: Request, res: Response):
     referredUserId:  z.string().optional(),
     referredName:    z.string().optional(),
     amountPaid:      z.number().nonnegative().optional(), // montant réellement payé (CAD)
+    renewal:         z.boolean().optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.errors[0].message }); return; }
-  const { referredEmail, plan, stripeSessionId, referredUserId, referredName, amountPaid } = parsed.data;
+  const { referredEmail, plan, stripeSessionId, referredUserId, referredName, amountPaid, renewal } = parsed.data;
 
   // Idempotence : Stripe peut renvoyer le même événement plusieurs fois
   if (stripeSessionId) {
@@ -185,8 +186,12 @@ router.post('/commission', requireInternal, async (req: Request, res: Response):
   }
 
   const referral = await prisma.referral.findFirst({
-    where: { referredEmail, status: { not: 'churned' } },
+    where: {
+      status: { not: 'churned' },
+      OR: [{ referredEmail }, ...(referredUserId ? [{ referredUserId }] : [])],
+    },
     include: { ambassador: true },
+    orderBy: { createdAt: 'asc' },
   });
   if (!referral) { res.json({ ok: true, skipped: 'no_referral' }); return; }
   if (referral.ambassador.status !== 'active') { res.json({ ok: true, skipped: 'ambassador_inactive' }); return; }
@@ -201,7 +206,7 @@ router.post('/commission', requireInternal, async (req: Request, res: Response):
     data: {
       status: 'subscribed',
       plan,
-      subscribedAt: new Date(),
+      ...(referral.subscribedAt ? {} : { subscribedAt: new Date() }),
       ...(referredUserId ? { referredUserId } : {}),
       ...(referredName   ? { referredName }   : {}),
     },
@@ -221,6 +226,7 @@ router.post('/commission', requireInternal, async (req: Request, res: Response):
       plan,
       stripeSessionId: stripeSessionId ?? null,
       status:          'pending',
+      note:            renewal ? 'Renouvellement' : 'Premier paiement',
     },
   });
 

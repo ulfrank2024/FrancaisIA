@@ -205,7 +205,7 @@ function Wrapper({ children, invite }: { children: React.ReactNode; invite?: Inv
           <div className="bg-red-50 border border-red-100 rounded-xl px-4 py-3 mb-2">
             <p className="text-sm font-bold text-slate-800 mb-1">Tu es invité(e) 🤝</p>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Commission de <span className="font-bold text-red-600">{invite.commissionPct}%</span> sur chaque abonnement parrainé.
+              Commission de <span className="font-bold text-red-600">{invite.commissionPct}%</span> sur chaque paiement de tes filleuls, renouvellements compris.
               Paiement mensuel via Interac.
             </p>
           </div>

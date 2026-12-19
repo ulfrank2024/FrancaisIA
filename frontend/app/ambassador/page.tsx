@@ -14,6 +14,7 @@ interface Referral {
 interface Commission {
   id: string; amount: number; planAmount: number; pct: number;
   plan: string | null; status: string; createdAt: string; paidAt: string | null;
+  note?: string | null;
 }
 interface Stats {
   totalReferrals: number; subscribers: number;
@@ -355,7 +356,7 @@ export default function AmbassadorPage() {
           </div>
           {ambassador.status === 'active' && <ShareButtons link={refLink} code={ambassador.code} />}
           <p className={`text-xs mt-3 ${ambassador.status === 'paused' ? 'text-slate-400' : 'text-red-200'}`}>
-            Commission : <span className="font-bold text-white">{ambassador.commissionPct}%</span> par abonnement parrainé
+            Commission : <span className="font-bold text-white">{ambassador.commissionPct}%</span> sur chaque paiement de tes filleuls (renouvellements compris)
           </p>
         </motion.div>
 
@@ -447,7 +448,7 @@ export default function AmbassadorPage() {
                     <p className="font-semibold text-slate-800 text-sm">
                       {c.amount.toFixed(2)} $ <span className="text-slate-400 font-normal text-xs">({c.pct}% sur {c.planAmount.toFixed(2)} $)</span>
                     </p>
-                    <p className="text-xs text-slate-400">{c.plan ? c.plan.charAt(0).toUpperCase() + c.plan.slice(1) : '—'} · {fmt(c.createdAt)}</p>
+                    <p className="text-xs text-slate-400">{c.plan ? c.plan.charAt(0).toUpperCase() + c.plan.slice(1) : '—'}{c.note ? ` · ${c.note}` : ''} · {fmt(c.createdAt)}</p>
                   </div>
                   <div className="text-right shrink-0">
                     <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${COM_COLOR[c.status] ?? 'bg-gray-100'}`}>
