@@ -1,30 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { sendBrevo } from '../../../lib/email';
+import { addToNewsletter, brevoKey } from '../../../lib/brevo-newsletter';
 
 const schema = z.object({ email: z.string().trim().toLowerCase().email().max(254) });
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
-// Enregistre l'abonné dans les contacts Brevo (liste optionnelle via BREVO_NEWSLETTER_LIST_ID)
+// Enregistre l'abonné dans la liste Brevo « Newsletter RéussirTCF »
 async function saveContact(email: string): Promise<boolean> {
-  const key = process.env.BREVO_API_KEY?.trim();
-  if (!key) { console.error('[Newsletter] BREVO_API_KEY manquant'); return false; }
-  const listId = Number(process.env.BREVO_NEWSLETTER_LIST_ID?.trim());
-  const res = await fetch('https://api.brevo.com/v3/contacts', {
-    method: 'POST',
-    headers: { 'api-key': key, 'Content-Type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({
-      email,
-      updateEnabled: true,
-      ...(Number.isFinite(listId) && listId > 0 ? { listIds: [listId] } : {}),
-    }),
-  });
-  if (res.ok || res.status === 204) return true;
-  const txt = await res.text();
-  if (txt.includes('duplicate')) return true; // déjà inscrit
-  console.error('[Newsletter] Erreur contact Brevo:', res.status, txt);
-  return false;
+  if (!brevoKey()) { console.error('[Newsletter] BREVO_API_KEY manquant'); return false; }
+  try { await addToNewsletter(email); return true; }
+  catch (err) { console.error('[Newsletter] Erreur contact Brevo:', err); return false; }
 }
 
 export async function POST(req: NextRequest) {
@@ -51,7 +38,7 @@ export async function POST(req: NextRequest) {
         <div style="background:#f9fafb;border-left:4px solid #dc2626;padding:16px 20px;border-radius:0 8px 8px 0">
           <p style="margin:0;font-size:18px;font-weight:700;color:#374151">${esc(email)}</p>
         </div>
-        <p style="color:#6b7280;font-size:13px;margin-top:16px">${saved ? 'Ajouté aux contacts Brevo.' : '⚠️ Non enregistré dans Brevo : ajoute-le à la main.'}</p>
+        <p style="color:#6b7280;font-size:13px;margin-top:16px">${saved ? 'Ajouté à la liste Brevo « Newsletter RéussirTCF » (visible dans l’admin → Abonnements).' : '⚠️ Non enregistré dans Brevo : ajoute-le à la main.'}</p>
       `,
     }),
     sendBrevo({

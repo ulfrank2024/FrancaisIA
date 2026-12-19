@@ -45,6 +45,8 @@ export default function AdminSubscriptionsPage() {
     available: number; pending: number; paidOut: number; lastPayout: string | null;
   } | null>(null);
   const [revenueError, setRevenueError] = useState(false);
+  const [newsletter, setNewsletter] = useState<{ total: number; subscribers: { email: string; subscribedAt: string; blacklisted: boolean }[] } | null>(null);
+  const [newsletterError, setNewsletterError] = useState(false);
 
   useEffect(() => {
     if (!authLoading && user && user.role !== undefined && user.role !== 'admin') router.push('/dashboard');
@@ -55,6 +57,7 @@ export default function AdminSubscriptionsPage() {
     adminApi.subscriptions().then(r => setSubs(r.subscriptions)).catch(() => {}).finally(() => setLoading(false));
     adminApi.users().then(r => setTotalAccounts(r.users.length)).catch(() => {});
     fetch('/api/admin/revenue').then(r => r.ok ? r.json() : Promise.reject()).then(setRevenue).catch(() => setRevenueError(true));
+    fetch('/api/admin/newsletter').then(r => r.ok ? r.json() : Promise.reject()).then(setNewsletter).catch(() => setNewsletterError(true));
   };
 
   useEffect(() => { if (user && user.role === 'admin') load(); }, [user]);
@@ -353,6 +356,46 @@ export default function AdminSubscriptionsPage() {
               </motion.div>
             );
           })}
+        </div>
+
+        {/* Infolettre */}
+        <div className="mt-6 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-800">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">📧</span>
+              <h2 className="text-sm font-black text-white">Infolettre</h2>
+              {newsletter && (
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-red-900/50 text-red-300 border border-red-800">
+                  {newsletter.total} inscrit{newsletter.total !== 1 ? 's' : ''}
+                </span>
+              )}
+            </div>
+            <span className="text-xs text-slate-500">Liste Brevo « Newsletter RéussirTCF »</span>
+          </div>
+          {newsletterError ? (
+            <p className="p-6 text-center text-sm text-red-400">Impossible de charger les inscrits (Brevo).</p>
+          ) : !newsletter ? (
+            <div className="p-6 flex justify-center"><Spinner size={18} /></div>
+          ) : newsletter.subscribers.length === 0 ? (
+            <p className="p-6 text-center text-sm text-slate-500">Aucun inscrit pour l&apos;instant.</p>
+          ) : (
+            <div className="divide-y divide-slate-800/60 max-h-[420px] overflow-y-auto">
+              {newsletter.subscribers.map(n => {
+                const d = new Date(n.subscribedAt);
+                return (
+                  <div key={n.email} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                    <div className="min-w-0 flex items-center gap-2">
+                      <span className="text-sm text-slate-200 truncate">{n.email}</span>
+                      {n.blacklisted && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">désinscrit</span>}
+                    </div>
+                    <span className="text-xs text-slate-500 whitespace-nowrap">
+                      {d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' })} · {d.toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>
