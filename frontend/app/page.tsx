@@ -827,20 +827,6 @@ export default function Home() {
               <div className="text-xs bg-red-900/50 text-red-300 inline-flex px-2 py-0.5 rounded-full mt-1 border border-red-800">TCF Canada 2026</div>
             </div>
             <p className="text-sm text-slate-400 leading-relaxed max-w-xs">La plateforme de préparation TCF Canada conçue pour la diaspora camerounaise et africaine au Canada. Sophie, ton IA tutrice, t&apos;accompagne 24h/24.</p>
-            <div>
-              <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Rejoins la communauté</div>
-              <div className="flex gap-3">
-                {[
-                  { label: 'WhatsApp', icon: '💬', bg: 'bg-green-900/40 border-green-800 hover:bg-green-800/60', text: 'text-green-400' },
-                  { label: 'Facebook', icon: 'f', bg: 'bg-blue-900/40 border-blue-800 hover:bg-blue-800/60', text: 'text-blue-400' },
-                  { label: 'Instagram', icon: '◈', bg: 'bg-pink-900/40 border-pink-800 hover:bg-pink-800/60', text: 'text-pink-400' },
-                  { label: 'LinkedIn', icon: 'in', bg: 'bg-sky-900/40 border-sky-800 hover:bg-sky-800/60', text: 'text-sky-400' },
-                  { label: 'TikTok', icon: '♫', bg: 'bg-slate-800 border-slate-700 hover:bg-slate-700', text: 'text-white' },
-                ].map(s => (
-                  <button key={s.label} title={s.label} className={`w-9 h-9 rounded-xl border flex items-center justify-center text-sm font-black transition-all ${s.bg} ${s.text}`}>{s.icon}</button>
-                ))}
-              </div>
-            </div>
           </div>
 
           <div className="space-y-4">
@@ -866,8 +852,14 @@ export default function Home() {
           <div className="space-y-4">
             <div className="text-sm font-black text-white uppercase tracking-widest">Ressources</div>
             <ul className="space-y-2.5 text-sm">
-              {['Comment ça marche', 'Guide TCF Canada 2026', 'Calcul NCLC / CLB', 'Programmes immigration', 'Témoignages', 'FAQ'].map(item => (
-                <li key={item}><a href="#" className="text-slate-400 hover:text-white transition-colors">{item}</a></li>
+              {[
+                { label: 'Tarifs', href: '#tarifs' },
+                { label: 'Comment ça marche', href: '#how' },
+                { label: 'Calcul NCLC / CLB', href: '#nclc' },
+                { label: 'Témoignages', href: '#temoignages' },
+                { label: 'FAQ', href: '#faq' },
+              ].map(item => (
+                <li key={item.href}><a href={item.href} className="text-slate-400 hover:text-white transition-colors">{item.label}</a></li>
               ))}
             </ul>
           </div>
@@ -901,11 +893,10 @@ export default function Home() {
               <div className="text-xs text-slate-600 uppercase tracking-widest">Moyens de paiement acceptés</div>
               <div className="flex flex-wrap justify-center gap-2">
                 <div className="bg-white rounded-lg px-3 py-1.5"><span className="text-blue-700 font-black text-sm italic">VISA</span></div>
-                <div className="bg-white rounded-lg px-2.5 py-1.5 flex items-center gap-1"><div className="flex -space-x-1.5"><div className="w-5 h-5 rounded-full bg-red-500" /><div className="w-5 h-5 rounded-full bg-yellow-400" /></div><span className="text-slate-700 font-bold text-xs ml-1">MC</span></div>
-                <div className="bg-white rounded-lg px-3 py-1.5"><span className="text-blue-800 font-black text-sm">Pay</span><span className="text-blue-400 font-black text-sm">Pal</span></div>
-                <div className="bg-yellow-400 rounded-lg px-3 py-1.5"><span className="text-yellow-900 font-black text-xs">INTERAC</span></div>
-                <div className="bg-orange-500 rounded-lg px-3 py-1.5"><span className="text-white font-black text-xs">Orange Money</span></div>
-                <div className="bg-yellow-400 rounded-lg px-3 py-1.5"><span className="text-slate-900 font-black text-xs">MTN MoMo</span></div>
+                <div className="bg-white rounded-lg px-2.5 py-1.5 flex items-center gap-1"><div className="flex -space-x-1.5"><div className="w-5 h-5 rounded-full bg-red-500" /><div className="w-5 h-5 rounded-full bg-yellow-400" /></div><span className="text-slate-700 font-bold text-xs ml-1">Mastercard</span></div>
+                <div className="bg-sky-600 rounded-lg px-3 py-1.5"><span className="text-white font-black text-xs">AMEX</span></div>
+                <div className="bg-pink-200 rounded-lg px-3 py-1.5"><span className="text-slate-900 font-black text-xs">Klarna</span></div>
+                <div className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5"><span className="text-slate-300 font-bold text-xs">🔒 via Stripe</span></div>
               </div>
             </div>
             <div className="flex items-center gap-2 text-xs text-slate-500"><span>🌍</span><span>Français (Canada)</span></div>

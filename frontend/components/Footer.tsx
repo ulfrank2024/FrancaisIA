@@ -27,10 +27,6 @@ export default function Footer() {
               className="w-9 h-9 rounded-xl bg-white/5 hover:bg-green-500 flex items-center justify-center transition-all text-base" title="WhatsApp">
               💬
             </a>
-            <a href="https://youtube.com/@reussirtcf" target="_blank" rel="noopener noreferrer"
-              className="w-9 h-9 rounded-xl bg-white/5 hover:bg-red-600 flex items-center justify-center transition-all text-base" title="YouTube">
-              ▶
-            </a>
           </div>
           <div className="mt-5 space-y-1 text-xs">
             <div className="flex items-center gap-2">
@@ -43,7 +39,7 @@ export default function Footer() {
             </div>
             <div className="flex items-center gap-2">
               <span>📍</span>
-              <span>Montréal, QC, Canada</span>
+              <span>Canada</span>
             </div>
           </div>
         </div>
@@ -67,7 +63,7 @@ export default function Footer() {
             <li><Link href="/pricing" className="hover:text-white transition-colors">Tarifs</Link></li>
             <li><Link href="/dashboard" className="hover:text-white transition-colors">Tableau de bord</Link></li>
             <li><Link href="/legal/contact" className="hover:text-white transition-colors">Contact</Link></li>
-            <li><a href="#faq" className="hover:text-white transition-colors">FAQ</a></li>
+            <li><Link href="/#faq" className="hover:text-white transition-colors">FAQ</Link></li>
           </ul>
         </div>
 
@@ -79,7 +75,6 @@ export default function Footer() {
             <li><Link href="/legal/terms" className="hover:text-white transition-colors">Conditions d&apos;utilisation</Link></li>
             <li><Link href="/legal/refund" className="hover:text-white transition-colors">Remboursement</Link></li>
             <li><Link href="/legal/accessibility" className="hover:text-white transition-colors">Accessibilité</Link></li>
-            <li><Link href="/legal/cookies" className="hover:text-white transition-colors">Cookies</Link></li>
           </ul>
         </div>
       </div>
