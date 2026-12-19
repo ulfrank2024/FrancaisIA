@@ -424,6 +424,116 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── TARIFS ───────────────────────────────────────────── */}
+      <section id="tarifs" className="py-24 px-6 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <motion.div className="text-center mb-14" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <span className="inline-flex items-center gap-2 bg-red-50 text-red-600 text-xs font-bold px-4 py-1.5 rounded-full mb-4">🍁 Nos Tarifs</span>
+            <h2 className="text-4xl font-black text-slate-900 mb-4">Choisissez votre plan</h2>
+            <p className="text-slate-500 max-w-xl mx-auto">Commencez gratuitement, évoluez selon vos besoins. Tous les plans incluent l&apos;accès à Sophie, votre tutrice IA.</p>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.05 }}
+            className="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-6 mb-8">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-xl flex-shrink-0">🎁</div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-black text-slate-800">Plan Gratuit</h3>
+                  <span className="text-xs font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Toujours gratuit</span>
+                </div>
+                <p className="text-sm text-slate-500">3 sessions d&apos;essai par section · Résultats basiques · Chat IA limité</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4 flex-shrink-0">
+              <span className="text-3xl font-black text-slate-800">0 $</span>
+              <Link href="/register" className="bg-slate-800 hover:bg-slate-900 text-white font-bold px-6 py-3 rounded-xl text-sm transition-all whitespace-nowrap">
+                Commencer →
+              </Link>
+            </div>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                emoji: '🥉', name: 'Découverte', price: '9,99 $', period: '7 jours · paiement unique',
+                color: 'from-orange-400 to-amber-500', border: 'border-amber-200',
+                cta: 'bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-500 hover:to-amber-600 text-white',
+                url: process.env.NEXT_PUBLIC_STRIPE_BRONZE_URL?.trim() ?? '/pricing',
+                features: ['Accès complet 7 jours', 'Toutes les sections', 'Sessions illimitées', 'Correction IA écrit et oral', 'Sans renouvellement'],
+                missing: [],
+                popular: false,
+              },
+              {
+                emoji: '🥈', name: 'Mensuel', price: '19,99 $', period: 'par mois',
+                color: 'from-red-600 to-rose-500', border: 'border-red-300',
+                cta: 'bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-700 hover:to-rose-600 text-white',
+                url: process.env.NEXT_PUBLIC_STRIPE_SILVER_URL?.trim() ?? '/pricing',
+                features: ['Toutes les sections', 'Sessions illimitées', 'Correction IA avancée', 'Examen simulé complet', 'Annulable à tout moment'],
+                missing: [],
+                popular: false,
+              },
+              {
+                emoji: '🥇', name: 'Pack 3 mois', price: '44,99 $', period: 'tous les 3 mois · 15 $/mois',
+                color: 'from-yellow-400 to-amber-400', border: 'border-yellow-300',
+                cta: 'bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-slate-900',
+                url: process.env.NEXT_PUBLIC_STRIPE_GOLD_URL?.trim() ?? '/pricing',
+                features: ['Tout le Mensuel inclus', '−25 % vs mensuel', 'Accès prioritaire', 'Sessions live 2×/mois', 'Ressources PDF & audio', 'Support WhatsApp prioritaire'],
+                missing: [],
+                popular: true,
+              },
+            ].map((plan, i) => (
+              <motion.div key={plan.name} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 + i * 0.08 }}
+                className={`relative bg-white rounded-2xl border-2 ${plan.border} overflow-hidden flex flex-col ${plan.popular ? 'ring-2 ring-red-500 shadow-xl' : 'shadow-sm'}`}>
+                {plan.popular && <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 to-rose-500" />}
+                {plan.popular && (
+                  <div className="absolute top-4 right-4">
+                    <span className="text-xs font-black bg-red-600 text-white px-3 py-1 rounded-full">🍁 Meilleur prix</span>
+                  </div>
+                )}
+                <div className="p-6 flex-1">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${plan.color} flex items-center justify-center text-xl shadow-sm flex-shrink-0`}>{plan.emoji}</div>
+                    <div><h3 className="font-black text-slate-800 text-lg">{plan.name}</h3></div>
+                  </div>
+                  <div className="mb-5">
+                    <span className="text-3xl font-black text-slate-900">{plan.price}</span>
+                    <span className="text-sm text-slate-400 ml-2">{plan.period}</span>
+                  </div>
+                  <ul className="space-y-2 mb-4">
+                    {plan.features.map((f, j) => (
+                      <li key={j} className="text-sm text-slate-600 flex items-center gap-2">
+                        <span className="text-emerald-500 flex-shrink-0">✓</span>{f}
+                      </li>
+                    ))}
+                    {plan.missing.map((f, j) => (
+                      <li key={j} className="text-sm text-slate-300 flex items-center gap-2">
+                        <span className="flex-shrink-0">✗</span>{f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="p-6 pt-0">
+                  {/* Non connecté : inscription d'abord, sinon le paiement n'est rattaché à aucun compte */}
+                  <a href={user
+                      ? `${plan.url}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}`
+                      : '/register'}
+                    onClick={() => { if (!user) localStorage.setItem('tcf_pending_plan', plan.name.toLowerCase()); }}
+                    {...(user ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className={`w-full py-3 rounded-xl font-black text-sm transition-all text-center block ${plan.cta}`}>
+                    Choisir {plan.name}
+                  </a>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center text-sm text-slate-400 mt-8">
+            🛡️ Satisfait ou remboursé — 14 jours · Paiement sécurisé par Stripe · Annulation à tout moment
+          </motion.p>
+        </div>
+      </section>
+
       {/* ── STATS ────────────────────────────────────────────── */}
       <section className="bg-red-700 py-16 relative overflow-hidden">
         {/* Feuille d'érable watermark */}
@@ -650,116 +760,6 @@ export default function Home() {
               📧 Contacter le support
             </a>
           </motion.div>
-        </div>
-      </section>
-
-      {/* ── TARIFS ───────────────────────────────────────────── */}
-      <section id="tarifs" className="py-24 px-6 bg-white">
-        <div className="max-w-6xl mx-auto">
-          <motion.div className="text-center mb-14" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <span className="inline-flex items-center gap-2 bg-red-50 text-red-600 text-xs font-bold px-4 py-1.5 rounded-full mb-4">🍁 Nos Tarifs</span>
-            <h2 className="text-4xl font-black text-slate-900 mb-4">Choisissez votre plan</h2>
-            <p className="text-slate-500 max-w-xl mx-auto">Commencez gratuitement, évoluez selon vos besoins. Tous les plans incluent l&apos;accès à Sophie, votre tutrice IA.</p>
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.05 }}
-            className="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-6 mb-8">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-xl flex-shrink-0">🎁</div>
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-black text-slate-800">Plan Gratuit</h3>
-                  <span className="text-xs font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Toujours gratuit</span>
-                </div>
-                <p className="text-sm text-slate-500">3 sessions d&apos;essai par section · Résultats basiques · Chat IA limité</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 flex-shrink-0">
-              <span className="text-3xl font-black text-slate-800">0 $</span>
-              <Link href="/register" className="bg-slate-800 hover:bg-slate-900 text-white font-bold px-6 py-3 rounded-xl text-sm transition-all whitespace-nowrap">
-                Commencer →
-              </Link>
-            </div>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                emoji: '🥉', name: 'Découverte', price: '9,99 $', period: '7 jours · paiement unique',
-                color: 'from-orange-400 to-amber-500', border: 'border-amber-200',
-                cta: 'bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-500 hover:to-amber-600 text-white',
-                url: process.env.NEXT_PUBLIC_STRIPE_BRONZE_URL?.trim() ?? '/pricing',
-                features: ['Accès complet 7 jours', 'Toutes les sections', 'Sessions illimitées', 'Correction IA écrit et oral', 'Sans renouvellement'],
-                missing: [],
-                popular: false,
-              },
-              {
-                emoji: '🥈', name: 'Mensuel', price: '19,99 $', period: 'par mois',
-                color: 'from-red-600 to-rose-500', border: 'border-red-300',
-                cta: 'bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-700 hover:to-rose-600 text-white',
-                url: process.env.NEXT_PUBLIC_STRIPE_SILVER_URL?.trim() ?? '/pricing',
-                features: ['Toutes les sections', 'Sessions illimitées', 'Correction IA avancée', 'Examen simulé complet', 'Annulable à tout moment'],
-                missing: [],
-                popular: false,
-              },
-              {
-                emoji: '🥇', name: 'Pack 3 mois', price: '44,99 $', period: 'tous les 3 mois · 15 $/mois',
-                color: 'from-yellow-400 to-amber-400', border: 'border-yellow-300',
-                cta: 'bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-slate-900',
-                url: process.env.NEXT_PUBLIC_STRIPE_GOLD_URL?.trim() ?? '/pricing',
-                features: ['Tout le Mensuel inclus', '−25 % vs mensuel', 'Accès prioritaire', 'Sessions live 2×/mois', 'Ressources PDF & audio', 'Support WhatsApp prioritaire'],
-                missing: [],
-                popular: true,
-              },
-            ].map((plan, i) => (
-              <motion.div key={plan.name} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 + i * 0.08 }}
-                className={`relative bg-white rounded-2xl border-2 ${plan.border} overflow-hidden flex flex-col ${plan.popular ? 'ring-2 ring-red-500 shadow-xl' : 'shadow-sm'}`}>
-                {plan.popular && <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 to-rose-500" />}
-                {plan.popular && (
-                  <div className="absolute top-4 right-4">
-                    <span className="text-xs font-black bg-red-600 text-white px-3 py-1 rounded-full">🍁 Meilleur prix</span>
-                  </div>
-                )}
-                <div className="p-6 flex-1">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${plan.color} flex items-center justify-center text-xl shadow-sm flex-shrink-0`}>{plan.emoji}</div>
-                    <div><h3 className="font-black text-slate-800 text-lg">{plan.name}</h3></div>
-                  </div>
-                  <div className="mb-5">
-                    <span className="text-3xl font-black text-slate-900">{plan.price}</span>
-                    <span className="text-sm text-slate-400 ml-2">{plan.period}</span>
-                  </div>
-                  <ul className="space-y-2 mb-4">
-                    {plan.features.map((f, j) => (
-                      <li key={j} className="text-sm text-slate-600 flex items-center gap-2">
-                        <span className="text-emerald-500 flex-shrink-0">✓</span>{f}
-                      </li>
-                    ))}
-                    {plan.missing.map((f, j) => (
-                      <li key={j} className="text-sm text-slate-300 flex items-center gap-2">
-                        <span className="flex-shrink-0">✗</span>{f}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="p-6 pt-0">
-                  {/* Non connecté : inscription d'abord, sinon le paiement n'est rattaché à aucun compte */}
-                  <a href={user
-                      ? `${plan.url}?client_reference_id=${user.id}&prefilled_email=${encodeURIComponent(user.email)}`
-                      : '/register'}
-                    onClick={() => { if (!user) localStorage.setItem('tcf_pending_plan', plan.name.toLowerCase()); }}
-                    {...(user ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className={`w-full py-3 rounded-xl font-black text-sm transition-all text-center block ${plan.cta}`}>
-                    Choisir {plan.name}
-                  </a>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center text-sm text-slate-400 mt-8">
-            🛡️ Satisfait ou remboursé — 14 jours · Paiement sécurisé par Stripe · Annulation à tout moment
-          </motion.p>
         </div>
       </section>
 
