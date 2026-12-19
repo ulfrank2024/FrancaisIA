@@ -161,6 +161,7 @@ export async function POST(req: NextRequest) {
             stripeSessionId: session.id,
             referredUserId:  clerkUserId,
             referredName:    session.customer_details.name ?? undefined,
+            amountPaid:      typeof session.amount_total === 'number' ? session.amount_total / 100 : undefined,
           }),
         }).catch(err => console.error('[Ambassador] Erreur commission:', err));
       }

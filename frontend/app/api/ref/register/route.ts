@@ -16,8 +16,17 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: 'Code invalide' }, { status: 400 });
 
   const user = await currentUser();
-  const email = user?.emailAddresses[0]?.emailAddress ?? '';
-  const name  = user?.fullName ?? user?.firstName ?? undefined;
+  if (!user) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+
+  // Seuls les nouveaux comptes peuvent être parrainés (pas un ancien inscrit qui clique un lien)
+  const NEW_ACCOUNT_MS = 72 * 60 * 60 * 1000;
+  if (Date.now() - user.createdAt > NEW_ACCOUNT_MS) {
+    return NextResponse.json({ ok: true, skipped: 'existing_account' });
+  }
+
+  const email = (user.emailAddresses.find(e => e.id === user.primaryEmailAddressId) ?? user.emailAddresses[0])?.emailAddress ?? '';
+  if (!email) return NextResponse.json({ error: 'E-mail manquant' }, { status: 400 });
+  const name  = user.fullName ?? user.firstName ?? undefined;
 
   const res = await fetch(`${PROGRESS_URL}/ambassadors/referral`, {
     method:  'POST',

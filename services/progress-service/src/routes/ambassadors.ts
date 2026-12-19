@@ -8,7 +8,7 @@ const INTERNAL_KEY = (process.env.INTERNAL_SECRET ?? '').trim();
 const PLAN_PRICES: Record<string, number> = {
   bronze: 14.99,
   silver: 29.99,
-  gold:   49.99 / 2,
+  gold:   49.99,   // payé tous les 2 mois : la commission porte sur le montant réellement payé
   pro:    9.99,
   annual: 79.99 / 12,
 };
@@ -144,6 +144,16 @@ router.post('/referral', requireInternal, async (req: Request, res: Response): P
   const ambassador = await prisma.ambassador.findUnique({ where: { code: refCode.toUpperCase() } });
   if (!ambassador || ambassador.status !== 'active') { res.status(404).json({ error: 'Code ambassadeur invalide' }); return; }
 
+  // Un ambassadeur ne peut pas se parrainer lui-même
+  if ((referredUserId && referredUserId === ambassador.userId)
+      || referredEmail.toLowerCase() === ambassador.email.toLowerCase()) {
+    res.status(400).json({ error: 'Auto-parrainage interdit' }); return;
+  }
+
+  // Un compte déjà parrainé reste attaché à son premier ambassadeur
+  const already = await prisma.referral.findFirst({ where: { referredEmail } });
+  if (already && already.ambassadorId !== ambassador.id) { res.json({ referral: already, alreadyExists: true }); return; }
+
   // Idempotent — ne pas créer en double
   const existing = await prisma.referral.findFirst({ where: { ambassadorId: ambassador.id, referredEmail } });
   if (existing) { res.json({ referral: existing, alreadyExists: true }); return; }
@@ -162,16 +172,28 @@ router.post('/commission', requireInternal, async (req: Request, res: Response):
     stripeSessionId: z.string().optional(),
     referredUserId:  z.string().optional(),
     referredName:    z.string().optional(),
+    amountPaid:      z.number().nonnegative().optional(), // montant réellement payé (CAD)
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.errors[0].message }); return; }
-  const { referredEmail, plan, stripeSessionId, referredUserId, referredName } = parsed.data;
+  const { referredEmail, plan, stripeSessionId, referredUserId, referredName, amountPaid } = parsed.data;
+
+  // Idempotence : Stripe peut renvoyer le même événement plusieurs fois
+  if (stripeSessionId) {
+    const dup = await prisma.commission.findFirst({ where: { stripeSessionId } });
+    if (dup) { res.json({ commission: dup, alreadyExists: true }); return; }
+  }
 
   const referral = await prisma.referral.findFirst({
     where: { referredEmail, status: { not: 'churned' } },
     include: { ambassador: true },
   });
   if (!referral) { res.json({ ok: true, skipped: 'no_referral' }); return; }
+  if (referral.ambassador.status !== 'active') { res.json({ ok: true, skipped: 'ambassador_inactive' }); return; }
+  if ((referredUserId && referredUserId === referral.ambassador.userId)
+      || referredEmail.toLowerCase() === referral.ambassador.email.toLowerCase()) {
+    res.json({ ok: true, skipped: 'self_referral' }); return;
+  }
 
   // Mise à jour du statut du parrainage
   await prisma.referral.update({
@@ -185,7 +207,7 @@ router.post('/commission', requireInternal, async (req: Request, res: Response):
     },
   });
 
-  const planAmount = PLAN_PRICES[plan] ?? 0;
+  const planAmount = amountPaid ?? PLAN_PRICES[plan] ?? 0;
   const pct        = referral.ambassador.commissionPct;
   const amount     = Math.round(planAmount * (pct / 100) * 100) / 100;
 
