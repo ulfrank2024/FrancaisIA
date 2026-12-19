@@ -72,71 +72,15 @@ export default function PrivacyPage() {
           </div>
         </Section>
 
-        <Section title="4. Prestataires et lieux de stockage">
-          <p>Nous faisons appel aux prestataires suivants, qui traitent les données pour notre compte et uniquement pour ces finalités :</p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="bg-slate-100">
-                  <th className="text-left p-3 font-bold text-slate-700">Prestataire</th>
-                  <th className="text-left p-3 font-bold text-slate-700">Rôle</th>
-                  <th className="text-left p-3 font-bold text-slate-700">Localisation</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  { who: 'Clerk', role: 'Inscription, connexion et gestion des comptes', where: 'États-Unis' },
-                  { who: 'Stripe', role: 'Paiements et facturation', where: 'États-Unis / Canada' },
-                  { who: 'Vercel', role: 'Hébergement du site et des services', where: 'États-Unis' },
-                  { who: 'Neon (sur AWS)', role: 'Base de données (progression, abonnements)', where: 'États-Unis' },
-                  { who: 'Groq', role: 'Intelligence artificielle : correction des textes et réponses de la tutrice', where: 'États-Unis' },
-                  { who: 'Brevo', role: 'Envoi des e-mails transactionnels et de l’infolettre', where: 'France (Union européenne)' },
-                ].map((r, i) => (
-                  <tr key={r.who} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
-                    <td className="p-3 font-medium text-slate-800">{r.who}</td>
-                    <td className="p-3 text-slate-600">{r.role}</td>
-                    <td className="p-3 text-slate-500">{r.where}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <Section title="4. Partage et lieu de stockage">
           <p>
-            Vos renseignements peuvent donc être stockés ou traités <strong>à l&apos;extérieur du Québec et du Canada</strong>, où
-            ils peuvent être soumis aux lois locales. Nous choisissons des prestataires reconnus qui appliquent des mesures de
-            sécurité adaptées. Nous ne communiquons des renseignements à une autorité que lorsque la loi l&apos;exige.
+            Vos renseignements sont traités par des prestataires techniques reconnus (hébergement, paiement, envoi d&apos;e-mails,
+            intelligence artificielle), uniquement pour fournir le service. Ils peuvent être stockés ou traités à l&apos;extérieur
+            du Québec et du Canada. Nous ne les communiquons à une autorité que lorsque la loi l&apos;exige.
           </p>
         </Section>
 
-        <Section title="5. Cookies et stockage local">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="bg-slate-100">
-                  <th className="text-left p-3 font-bold text-slate-700">Élément</th>
-                  <th className="text-left p-3 font-bold text-slate-700">Finalité</th>
-                  <th className="text-left p-3 font-bold text-slate-700">Durée</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  { type: 'Session de connexion (Clerk)', purpose: 'Vous garder connecté de façon sécurisée', duration: 'Session / selon Clerk' },
-                  { type: 'Code de parrainage', purpose: 'Attribuer votre inscription à un ambassadeur', duration: '30 jours' },
-                  { type: 'Stockage local du navigateur', purpose: 'Offre choisie avant inscription, affichage unique du sondage', duration: 'Jusqu’à effacement' },
-                ].map((row, i) => (
-                  <tr key={row.type} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
-                    <td className="p-3 font-medium text-slate-800">{row.type}</td>
-                    <td className="p-3 text-slate-600">{row.purpose}</td>
-                    <td className="p-3 text-slate-500">{row.duration}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p>Nous n&apos;utilisons pas de cookies publicitaires ni de traceurs de réseaux sociaux.</p>
-        </Section>
-
-        <Section title="6. Durée de conservation">
+        <Section title="5. Durée de conservation">
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Compte et progression</strong> : tant que votre compte existe ; supprimés dans les 30 jours suivant une demande de suppression</li>
             <li><strong>Données de paiement et de facturation</strong> : 7 ans (obligations fiscales canadiennes)</li>
@@ -144,7 +88,7 @@ export default function PrivacyPage() {
           </ul>
         </Section>
 
-        <Section title="7. Sécurité">
+        <Section title="6. Sécurité">
           <ul className="list-disc pl-5 space-y-1">
             <li>Communications chiffrées (HTTPS)</li>
             <li>Mots de passe et authentification gérés par Clerk : nous ne stockons aucun mot de passe</li>
@@ -154,7 +98,7 @@ export default function PrivacyPage() {
           <p>Aucun système n&apos;est infaillible. En cas d&apos;incident de confidentialité présentant un risque de préjudice sérieux, nous vous en informerons, ainsi que les autorités compétentes, comme l&apos;exige la loi.</p>
         </Section>
 
-        <Section title="8. Vos droits">
+        <Section title="7. Vos droits">
           <p>Vous pouvez à tout moment demander :</p>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>l&apos;accès</strong> à vos renseignements personnels et une copie dans un format courant ;</li>
@@ -169,11 +113,11 @@ export default function PrivacyPage() {
           </p>
         </Section>
 
-        <Section title="9. Âge minimum">
+        <Section title="8. Âge minimum">
           <p>Le service est destiné aux personnes de 16 ans et plus. Nous ne collectons pas sciemment de renseignements sur des enfants de moins de 16 ans.</p>
         </Section>
 
-        <Section title="10. Modifications">
+        <Section title="9. Modifications">
           <p>Nous pouvons mettre à jour cette politique. La version en vigueur est celle publiée sur cette page, avec sa date de mise à jour. En cas de changement important, nous vous en informerons par e-mail ou sur le site.</p>
         </Section>
 
