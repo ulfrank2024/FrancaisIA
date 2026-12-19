@@ -120,7 +120,7 @@ function BankCOInner() {
       </div>
 
       {/* Sticky header */}
-      <div className="bg-white border-b border-slate-200 sticky top-14 md:top-0 z-30 shadow-sm">
+      <div className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-2 sm:gap-3">
           <Link href="/admin/dashboard"
             className="text-slate-400 text-sm font-medium hover:text-slate-600 transition-colors flex items-center gap-1">

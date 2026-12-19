@@ -72,7 +72,9 @@ export default function AdminNav() {
   return (
     <>
       {/* ── Desktop sidebar ── */}
-      <aside className="hidden md:flex flex-col w-56 flex-shrink-0 bg-slate-900 border-r border-slate-800 min-h-screen sticky top-0 h-screen">
+      {/* fixée à gauche (comme la barre mobile) + espace réservé de même largeur */}
+      <div className="hidden md:block w-56 flex-shrink-0" aria-hidden="true" />
+      <aside className="hidden md:flex flex-col w-56 bg-slate-900 border-r border-slate-800 fixed left-0 top-0 h-screen z-40">
         {sidebar}
       </aside>
 
