@@ -91,59 +91,54 @@ export default function AdminUsersPage() {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col md:flex-row">
       <AdminNav />
-      <div className="flex-1 min-w-0 px-4 sm:px-8 py-8 space-y-6">
+      <div className="flex-1 min-w-0 px-4 sm:px-8 pb-8 space-y-4">
 
-        {/* Header */}
-        <div>
-          <h1 className="text-2xl font-black">Utilisateurs 👥</h1>
-          <p className="text-slate-400 text-sm mt-0.5">{users.length} comptes inscrits via Clerk</p>
-        </div>
-
-        {/* KPIs */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {[
-            { icon: '👥', label: 'Total inscrits',     value: users.length,    color: 'from-slate-400 to-slate-500' },
-            { icon: '🎓', label: 'Étudiants',          value: totalStudents,   color: 'from-sky-400 to-cyan-500' },
-            { icon: '💳', label: `Payants (${convRate}%)`, value: totalPaid,  color: 'from-indigo-400 to-violet-500' },
-          ].map((s, i) => (
-            <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
-              className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-              <div className={`text-2xl font-black bg-gradient-to-r ${s.color} bg-clip-text text-transparent`}>{s.value}</div>
-              <div className="text-xs text-slate-500 mt-1">{s.icon} {s.label}</div>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Filtres + tri */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm pointer-events-none">🔍</span>
-            <input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Rechercher par nom ou email..."
-              className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-sm outline-none focus:border-indigo-500 transition-colors" />
+        {/* En-tête compact fixé en haut : titre, chiffres, recherche et filtres */}
+        <div className="sticky top-14 md:top-0 z-30 -mx-4 sm:-mx-8 px-4 sm:px-8 pt-4 pb-3 bg-slate-950/95 backdrop-blur border-b border-slate-800/80 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h1 className="text-lg font-black leading-none">Utilisateurs 👥</h1>
+            <div className="flex flex-wrap gap-1.5 text-xs">
+              {[
+                { icon: '👥', label: 'inscrits',  value: users.length,  color: 'text-slate-200' },
+                { icon: '🎓', label: 'étudiants', value: totalStudents, color: 'text-sky-300' },
+                { icon: '💳', label: `payant${totalPaid !== 1 ? 's' : ''} (${convRate}%)`, value: totalPaid, color: 'text-indigo-300' },
+              ].map(k => (
+                <span key={k.icon} className="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1">
+                  <span>{k.icon}</span>
+                  <span className={`font-black ${k.color}`}>{k.value}</span>
+                  <span className="text-slate-500">{k.label}</span>
+                </span>
+              ))}
+            </div>
           </div>
-          <div className="flex gap-2 flex-wrap">
-            {/* Filtre plan */}
-            <select value={filterPlan} onChange={e => setFilterPlan(e.target.value)}
-              className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-300 outline-none focus:border-indigo-500">
-              <option value="">Tous les plans</option>
-              <option value="free">Gratuit</option>
-              <option value="pro">Pro</option>
-              <option value="annual">Annuel</option>
-            </select>
-            {/* Tri */}
-            <select value={sortKey} onChange={e => setSortKey(e.target.value as SortKey)}
-              className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-300 outline-none focus:border-indigo-500">
-              <option value="recent">Plus récents</option>
-              <option value="oldest">Plus anciens</option>
-              <option value="name">Nom A→Z</option>
-              <option value="plan">Payants en premier</option>
-            </select>
+
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none">🔍</span>
+              <input value={search} onChange={e => setSearch(e.target.value)}
+                placeholder="Rechercher par nom ou email..."
+                className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-indigo-500 transition-colors" />
+            </div>
+            <div className="flex gap-2 items-center">
+              <select value={filterPlan} onChange={e => setFilterPlan(e.target.value)}
+                className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-300 outline-none focus:border-indigo-500">
+                <option value="">Tous les plans</option>
+                <option value="free">Gratuit</option>
+                <option value="bronze">Bronze</option>
+                <option value="silver">Silver</option>
+                <option value="gold">Gold</option>
+              </select>
+              <select value={sortKey} onChange={e => setSortKey(e.target.value as SortKey)}
+                className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-300 outline-none focus:border-indigo-500">
+                <option value="recent">Plus récents</option>
+                <option value="oldest">Plus anciens</option>
+                <option value="name">Nom A→Z</option>
+                <option value="plan">Payants en premier</option>
+              </select>
+              <span className="text-xs text-slate-500 whitespace-nowrap">{filtered.length} résultat{filtered.length !== 1 ? 's' : ''}</span>
+            </div>
           </div>
         </div>
-
-        {/* Résultats */}
-        <div className="text-xs text-slate-600">{filtered.length} résultat{filtered.length !== 1 ? 's' : ''}</div>
 
         {/* Liste */}
         <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden divide-y divide-slate-800/60">
