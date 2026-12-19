@@ -141,27 +141,7 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section title="9. Propriété intellectuelle">
-          <p>Les contenus de la plateforme (questions, textes, audios, corrections, design, logo, code) sont protégés par le droit d&apos;auteur et appartiennent à RéussirTCF ou à ses concédants. Votre achat vous donne un droit d&apos;accès personnel, non exclusif et non transférable, pour la durée payée.</p>
-          <p>Il est <strong>interdit</strong> de :</p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>copier, enregistrer, capturer, télécharger, reproduire, publier ou revendre tout ou partie des contenus ;</li>
-            <li>extraire des données au moyen de robots ou de scripts (scraping) ;</li>
-            <li>contourner les mesures de protection de la plateforme ou des examens ;</li>
-            <li>utiliser les contenus pour créer un service concurrent ou entraîner un modèle d&apos;intelligence artificielle.</li>
-          </ul>
-        </Section>
-
-        <Section title="10. Utilisation acceptable">
-          <ul className="list-disc pl-5 space-y-1">
-            <li>Utiliser le service à des fins personnelles et légales uniquement.</li>
-            <li>Ne pas tenter de pirater, surcharger, tester les failles ou perturber la plateforme.</li>
-            <li>Ne pas soumettre de contenu illégal, haineux, harcelant ou portant atteinte aux droits d&apos;autrui.</li>
-            <li>Ne pas créer plusieurs comptes pour contourner les limites de l&apos;offre gratuite.</li>
-          </ul>
-        </Section>
-
-        <Section title="11. Suspension et résiliation">
+        <Section title="9. Suspension et résiliation">
           <p>
             Nous pouvons suspendre ou supprimer un compte, <strong>sans préavis et sans remboursement</strong>, en cas de violation
             des présentes conditions, de fraude, de partage de compte, de contestation abusive de paiement ou d&apos;atteinte à la
@@ -169,7 +149,7 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section title="12. Disponibilité du service">
+        <Section title="10. Disponibilité du service">
           <p>
             Le service est fourni « <strong>tel quel</strong> » et « <strong>selon disponibilité</strong> ». Nous faisons de notre
             mieux pour qu&apos;il fonctionne correctement, mais nous ne garantissons pas qu&apos;il sera ininterrompu, exempt
@@ -178,7 +158,7 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section title="13. Limitation de responsabilité">
+        <Section title="11. Limitation de responsabilité">
           <div className="bg-slate-50 rounded-xl p-4 space-y-2">
             <p>Dans toute la mesure permise par la loi :</p>
             <ul className="list-disc pl-5 space-y-1">
@@ -189,19 +169,19 @@ export default function TermsPage() {
           </div>
         </Section>
 
-        <Section title="14. Indemnisation">
+        <Section title="12. Indemnisation">
           <p>Vous vous engagez à indemniser RéussirTCF de toute réclamation, perte ou dépense (y compris des frais juridiques raisonnables) résultant de votre violation des présentes conditions ou d&apos;une utilisation illicite du service.</p>
         </Section>
 
-        <Section title="15. Programme ambassadeur">
+        <Section title="13. Programme ambassadeur">
           <p>Les commissions des ambassadeurs sont calculées sur les montants réellement encaissés. Une commission peut être annulée en cas de remboursement, de contestation de paiement, d&apos;auto-parrainage ou de fraude. Nous pouvons modifier ou mettre fin au programme à tout moment.</p>
         </Section>
 
-        <Section title="16. Modifications des conditions">
+        <Section title="14. Modifications des conditions">
           <p>Nous pouvons modifier ces conditions. La version en vigueur est celle publiée sur cette page, avec sa date de mise à jour. En cas de changement important, nous vous en informerons par e-mail ou sur le site. Continuer à utiliser le service après la modification vaut acceptation.</p>
         </Section>
 
-        <Section title="17. Droit applicable">
+        <Section title="15. Droit applicable">
           <p>
             Les présentes conditions sont régies par les lois de la province de <strong>Québec</strong> et les lois fédérales du
             Canada qui s&apos;y appliquent. Si une clause est jugée invalide, les autres restent en vigueur.
