@@ -87,7 +87,7 @@ export default function LegalLayout({ title, subtitle, icon, lastUpdated, childr
             <Link href="/legal/accessibility" className="hover:text-white transition-colors">Accessibilité</Link>
             <Link href="/legal/contact" className="hover:text-white transition-colors">Contact</Link>
           </div>
-          <span>© {new Date().getFullYear()} RéussirTCF Inc.</span>
+          <span>© {new Date().getFullYear()} RéussirTCF</span>
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ const isPublicRoute = createRouteMatcher([
   '/login(.*)',
   '/register(.*)',
   '/legal(.*)',
+  '/support',
   '/pricing(.*)',
   '/formation(.*)',
   '/formation-eo(.*)',

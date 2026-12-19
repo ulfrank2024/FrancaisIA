@@ -895,7 +895,7 @@ export default function Home() {
           <div className="max-w-6xl mx-auto px-6 py-6 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2 text-xs text-slate-600">
               <MapleLeaf className="w-4 h-4 text-red-600" />
-              <span>© {new Date().getFullYear()} RéussirTCF Inc. · Tous droits réservés · Montréal, Canada</span>
+              <span>© {new Date().getFullYear()} RéussirTCF · Tous droits réservés · Canada</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <div className="text-xs text-slate-600 uppercase tracking-widest">Moyens de paiement acceptés</div>

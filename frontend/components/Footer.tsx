@@ -87,7 +87,7 @@ export default function Footer() {
       {/* Bottom */}
       <div className="border-t border-white/5">
         <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <span>© {new Date().getFullYear()} RéussirTCF Inc. Tous droits réservés. 🍁</span>
+          <span>© {new Date().getFullYear()} RéussirTCF Tous droits réservés. 🍁</span>
           <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
             <span>Tous les services sont opérationnels</span>
