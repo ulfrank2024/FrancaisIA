@@ -110,7 +110,11 @@ router.delete('/subscriptions/:userId', async (req: Request, res: Response): Pro
 // ── Tous les utilisateurs (via Clerk) ─────────────────────────────
 router.get('/users', async (_req: Request, res: Response): Promise<void> => {
   const { data: users } = await clerk.users.getUserList({ limit: 100, orderBy: '-created_at' });
-  const subs = await prisma.subscription.findMany({ select: { userId: true, plan: true } });
+  // Seuls les abonnements actifs et non échus rendent un compte « payant »
+  const subs = await prisma.subscription.findMany({
+    where:  { status: 'active', OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+    select: { userId: true, plan: true },
+  });
   const subMap = Object.fromEntries(subs.map((s: { userId: string; plan: string }) => [s.userId, s.plan]));
 
   res.json({

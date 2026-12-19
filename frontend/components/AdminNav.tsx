@@ -76,8 +76,9 @@ export default function AdminNav() {
         {sidebar}
       </aside>
 
-      {/* ── Mobile topbar ── */}
-      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800">
+      {/* ── Mobile topbar ── fixée en haut de l'écran (sticky ne tenait pas selon le conteneur parent) */}
+      <div className="md:hidden h-14 flex-shrink-0" aria-hidden="true" />
+      <div className="md:hidden fixed top-0 inset-x-0 h-14 z-40 flex items-center justify-between px-4 bg-slate-900/95 backdrop-blur border-b border-slate-800">
         <Link href="/admin/dashboard" className="flex items-center gap-2 font-black">
           <span className="text-red-500">🍁</span>
           <span className="text-sm text-white">RéussirTCF</span>
