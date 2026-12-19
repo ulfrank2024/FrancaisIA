@@ -12,10 +12,13 @@ const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY! });
 const stripe = new Stripe((process.env.STRIPE_SECRET_KEY || '').trim(), { apiVersion: '2024-04-10' as any });
 
 const planCache = new Map<string, { plan: string; expiresAt: number }>();
+// ID Clerk de l'admin (public : il figure déjà dans le code du site). L'admin a accès à tout.
+const ADMIN_USER_ID = (process.env.ADMIN_USER_ID || 'user_3GCQBpSTwH4U8LbV7HkSM3ZPvE4').trim();
 
 async function enrichPlan(req: Request, _res: Response, next: NextFunction): Promise<void> {
   const userId = req.headers['x-user-id'] as string;
   if (!userId) { next(); return; }
+  if (userId === ADMIN_USER_ID) { req.headers['x-user-plan'] = 'gold'; next(); return; }
 
   const cached = planCache.get(userId);
   if (cached && cached.expiresAt > Date.now()) {

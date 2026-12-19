@@ -60,6 +60,14 @@ export default function AdminNav() {
           <div className="text-xs font-bold text-slate-300 truncate">{user?.full_name ?? '—'}</div>
           <div className="text-xs text-slate-600 truncate">{user?.email ?? ''}</div>
         </div>
+        <Link href="/dashboard"
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-300 bg-slate-800/60 hover:text-white hover:bg-slate-800 transition-all">
+          <span>👤</span> Espace utilisateur
+        </Link>
+        <Link href="/"
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+          <span>🌐</span> Page d'accueil
+        </Link>
         <button onClick={() => { logout(); router.push('/'); }}
           className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-red-400 hover:bg-red-950/30 transition-all">
           <span>↩</span> Quitter l'admin

@@ -46,9 +46,8 @@ export default function DashboardPage() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) { router.push('/login'); return; }
-    const role = user?.role;
-    if (role === 'admin') { router.replace('/admin/dashboard'); return; }
-    if (clerkUser && !clerkUser.unsafeMetadata?.completedOnboarding) {
+    // L'admin peut visiter l'espace utilisateur (bouton « Retour admin » affiché partout)
+    if (user.role !== 'admin' && clerkUser && !clerkUser.unsafeMetadata?.completedOnboarding) {
       router.replace('/onboarding');
       return;
     }

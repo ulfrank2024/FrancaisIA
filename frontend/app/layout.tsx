@@ -5,6 +5,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { frFR } from '@clerk/localizations';
 import PageTracker from '../components/PageTracker';
 import RefTracker from '../components/RefTracker';
+import AdminReturnButton from '../components/AdminReturnButton';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://reussir-tcf.ca';
 
@@ -136,6 +137,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PageTracker />
           <Suspense fallback={null}><RefTracker /></Suspense>
           {children}
+          <AdminReturnButton />
         </body>
       </html>
     </ClerkProvider>

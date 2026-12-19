@@ -33,6 +33,8 @@ export function useAuth() {
   // Si subscriptionEnd est dépassé, on retombe sur free côté client aussi
   const userPlan = useMemo<string>(() => {
     if (!user) return 'free';
+    // L'admin voit tout le contenu, comme un abonné Gold
+    if (user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID) return 'gold';
     const plan   = (user.publicMetadata?.plan as string) ?? 'free';
     if (plan === 'free') return 'free';
     const subEnd = user.publicMetadata?.subscriptionEnd as string | undefined;
