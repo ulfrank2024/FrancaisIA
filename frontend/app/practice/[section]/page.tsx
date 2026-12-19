@@ -1311,8 +1311,6 @@ function PracticePageInner() {
       const msg = err instanceof Error ? err.message : '';
       if (msg.includes('abonnés') || msg.includes('abonnement') || msg.includes('PLAN_REQUIRED')) {
         setCorrectionError('plan_required');
-      } else if (msg.includes('Bronze') || msg.includes('BRONZE_EE_ONLY')) {
-        setCorrectionError('Le plan Bronze inclut la correction IA pour l\'Expression Écrite uniquement. Passez à Silver pour toutes les sections.');
       } else if (msg.includes('Limite') || msg.includes('limite')) {
         setCorrectionError('Limite atteinte (5 corrections/min). Patientez 1 minute avant de réessayer.');
       } else if (msg.includes('Token') || msg.includes('token') || msg.includes('manquant') || msg.includes('autoris')) {

@@ -3,16 +3,40 @@ import Stripe from 'stripe';
 import { clerkClient } from '@clerk/nextjs/server';
 import { sendBrevo } from '../../../../lib/email';
 
-const PLAN_LABELS: Record<string, string> = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold' };
+const PLAN_LABELS: Record<string, string> = { bronze: 'Découverte (7 jours)', silver: 'Mensuel', gold: 'Pack 3 mois' };
 const PLAN_EMOJI: Record<string, string>  = { bronze: '🥉', silver: '🥈', gold: '🥇' };
 
 const PLAN_DURATION: Record<string, number> = {
-  bronze: 30,
-  silver: 30,
-  gold:   60,
+  bronze: 7,    // Découverte : 7 jours, paiement unique
+  silver: 30,   // Mensuel
+  gold:   90,   // Pack 3 mois
 };
 
 const PRICE_TO_PLAN: Record<string, string> = {};
+
+// Plan d'un prix Stripe : variables d'environnement, sinon metadata.plan du prix
+// (couvre les anciens prix encore utilisés par des abonnements en cours).
+async function planForPrice(stripe: Stripe, priceId: string): Promise<string | null> {
+  if (!priceId) return null;
+  if (PRICE_TO_PLAN[priceId]) return PRICE_TO_PLAN[priceId];
+  try {
+    const price = await stripe.prices.retrieve(priceId);
+    const plan = price.metadata?.plan;
+    if (plan && PLAN_DURATION[plan]) { PRICE_TO_PLAN[priceId] = plan; return plan; }
+  } catch (err) { console.error('[Stripe] Prix introuvable', priceId, err); }
+  return null;
+}
+
+// Fin de période réelle d'un abonnement Stripe (null si indisponible)
+async function subscriptionPeriodEnd(stripe: Stripe, subId: string | null | undefined): Promise<Date | null> {
+  if (!subId) return null;
+  try {
+    const sub = await stripe.subscriptions.retrieve(subId);
+    const raw = ((sub.items?.data?.[0] as unknown as Record<string, unknown>)?.current_period_end
+      ?? (sub as unknown as Record<string, unknown>).current_period_end) as number | undefined;
+    return raw ? new Date(raw * 1000) : null;
+  } catch { return null; }
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -90,9 +114,10 @@ export async function POST(req: NextRequest) {
   const stripe = new Stripe((process.env.STRIPE_SECRET_KEY ?? '').trim(), { apiVersion: '2026-05-27.dahlia' });
   const webhookSecret = (process.env.STRIPE_WEBHOOK_SECRET ?? '').trim();
 
-  PRICE_TO_PLAN[process.env.STRIPE_PRICE_BRONZE ?? ''] = 'bronze';
-  PRICE_TO_PLAN[process.env.STRIPE_PRICE_SILVER ?? ''] = 'silver';
-  PRICE_TO_PLAN[process.env.STRIPE_PRICE_GOLD   ?? ''] = 'gold';
+  PRICE_TO_PLAN[(process.env.STRIPE_PRICE_BRONZE ?? '').trim()] = 'bronze';
+  PRICE_TO_PLAN[(process.env.STRIPE_PRICE_SILVER ?? '').trim()] = 'silver';
+  PRICE_TO_PLAN[(process.env.STRIPE_PRICE_GOLD   ?? '').trim()] = 'gold';
+  delete PRICE_TO_PLAN[''];
 
   const body = await req.text();
   const sig  = req.headers.get('stripe-signature');
@@ -113,7 +138,7 @@ export async function POST(req: NextRequest) {
 
       const lineItems = await stripe.checkout.sessions.listLineItems(session.id, { limit: 5 });
       const priceId   = lineItems.data[0]?.price?.id ?? '';
-      const plan      = PRICE_TO_PLAN[priceId] ?? null;
+      const plan      = await planForPrice(stripe, priceId);
       if (!plan) { console.warn(`Price ID inconnu: ${priceId}`); return NextResponse.json({ received: true }); }
 
       // Lien de paiement ouvert sans être connecté : pas de client_reference_id.
@@ -127,8 +152,9 @@ export async function POST(req: NextRequest) {
       }
 
       const now = new Date();
-      const expiresAt = new Date(now);
-      expiresAt.setDate(expiresAt.getDate() + (PLAN_DURATION[plan] ?? 30));
+      const subId = typeof session.subscription === 'string' ? session.subscription : session.subscription?.id;
+      const expiresAt = (await subscriptionPeriodEnd(stripe, subId))
+        ?? new Date(now.getTime() + (PLAN_DURATION[plan] ?? 30) * 86400_000);
 
       await patchClerk(clerkUserId, {
         plan,
@@ -254,15 +280,16 @@ export async function POST(req: NextRequest) {
       const priceId = lineItem?.price?.id
         ?? (typeof detailsPrice === 'string' ? detailsPrice : detailsPrice?.id)
         ?? '';
-      const plan    = PRICE_TO_PLAN[priceId] ?? null;
+      const plan    = await planForPrice(stripe, priceId);
       if (!plan) return NextResponse.json({ received: true });
 
       const user = await findUserByCustomer(stripe, customerId);
       if (!user) { console.warn(`User Clerk introuvable pour customer ${customerId}`); return NextResponse.json({ received: true }); }
 
       const now = new Date();
-      const expiresAt = new Date(now);
-      expiresAt.setDate(expiresAt.getDate() + (PLAN_DURATION[plan] ?? 30));
+      const lineEnd = (lineItem as { period?: { end?: number } } | undefined)?.period?.end;
+      const expiresAt = lineEnd ? new Date(lineEnd * 1000)
+        : new Date(now.getTime() + (PLAN_DURATION[plan] ?? 30) * 86400_000);
 
       await patchClerk(user.id, {
         plan,
@@ -399,7 +426,7 @@ export async function POST(req: NextRequest) {
       if (!customerId) return NextResponse.json({ received: true });
 
       const priceId = sub.items?.data?.[0]?.price?.id ?? '';
-      const plan    = PRICE_TO_PLAN[priceId] ?? null;
+      const plan    = await planForPrice(stripe, priceId);
       if (!plan) return NextResponse.json({ received: true });
 
       const user = await findUserByCustomer(stripe, customerId);

@@ -15,9 +15,9 @@ const ROLE_META: Record<string, { label: string; color: string; icon: string }> 
 
 const PLAN_META: Record<string, { label: string; color: string; price: string }> = {
   free:   { label: 'Gratuit', color: 'bg-slate-800 text-slate-400 border-slate-700',             price: '0 $' },
-  bronze: { label: 'Bronze',  color: 'bg-orange-900/60 text-orange-400 border-orange-800',       price: '14,99 $/mois' },
-  silver: { label: 'Silver',  color: 'bg-indigo-900/60 text-indigo-400 border-indigo-800',       price: '29,99 $/mois' },
-  gold:   { label: 'Gold',    color: 'bg-yellow-900/60 text-yellow-400 border-yellow-800',       price: '49,99 $/2 mois' },
+  bronze: { label: 'Découverte', color: 'bg-orange-900/60 text-orange-400 border-orange-800',       price: '9,99 $ (7 jours)' },
+  silver: { label: 'Mensuel', color: 'bg-indigo-900/60 text-indigo-400 border-indigo-800',       price: '19,99 $/mois' },
+  gold:   { label: 'Pack 3 mois', color: 'bg-yellow-900/60 text-yellow-400 border-yellow-800',       price: '44,99 $/3 mois' },
   pro:    { label: 'Pro',     color: 'bg-indigo-900/60 text-indigo-400 border-indigo-800',       price: '9,99 $/mois' },
   annual: { label: 'Annuel',  color: 'bg-emerald-900/60 text-emerald-400 border-emerald-800',    price: '79,99 $/an' },
 };
@@ -124,9 +124,9 @@ export default function AdminUsersPage() {
                 className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-300 outline-none focus:border-indigo-500">
                 <option value="">Tous les plans</option>
                 <option value="free">Gratuit</option>
-                <option value="bronze">Bronze</option>
-                <option value="silver">Silver</option>
-                <option value="gold">Gold</option>
+                <option value="bronze">Découverte</option>
+                <option value="silver">Mensuel</option>
+                <option value="gold">Pack 3 mois</option>
               </select>
               <select value={sortKey} onChange={e => setSortKey(e.target.value as SortKey)}
                 className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-300 outline-none focus:border-indigo-500">

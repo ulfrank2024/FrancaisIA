@@ -6,9 +6,9 @@ const router = Router();
 
 const INTERNAL_KEY = (process.env.INTERNAL_SECRET ?? '').trim();
 const PLAN_PRICES: Record<string, number> = {
-  bronze: 14.99,
-  silver: 29.99,
-  gold:   49.99,   // payé tous les 2 mois : la commission porte sur le montant réellement payé
+  bronze: 9.99,    // Découverte, paiement unique
+  silver: 19.99,   // Mensuel
+  gold:   44.99,   // Pack 3 mois (secours : la commission porte sur le montant réellement payé)
   pro:    9.99,
   annual: 79.99 / 12,
 };

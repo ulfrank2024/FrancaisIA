@@ -80,18 +80,8 @@ router.post('/results', async (req: Request, res: Response): Promise<void> => {
       });
       return;
     }
-  } else if (userPlan === 'bronze') {
-    // Bronze : max 10 sessions toutes sections confondues
-    const count = await prisma.result.count({ where: { userId } });
-    if (count >= 10) {
-      res.status(403).json({
-        error: 'Limite de 10 sessions atteinte avec le plan Bronze. Passez à Silver pour des sessions illimitées.',
-        code: 'BRONZE_LIMIT_REACHED',
-      });
-      return;
-    }
   }
-  // silver | gold | pro | annual : illimité — pas de vérification
+  // Plans payants (Découverte 7 jours, Mensuel, Pack 3 mois, anciens plans) : illimité
 
   // Garantit que l'utilisateur existe même sans webhook Clerk configuré
   await ensureUser(userId);

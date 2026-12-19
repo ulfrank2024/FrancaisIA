@@ -685,31 +685,31 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                emoji: '🥉', name: 'Bronze', price: '14,99 $', period: 'paiement unique',
+                emoji: '🥉', name: 'Découverte', price: '9,99 $', period: '7 jours · paiement unique',
                 color: 'from-orange-400 to-amber-500', border: 'border-amber-200',
                 cta: 'bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-500 hover:to-amber-600 text-white',
                 url: process.env.NEXT_PUBLIC_STRIPE_BRONZE_URL?.trim() ?? '/pricing',
-                features: ['1 section au choix', '10 sessions de pratique', 'Correction IA EE', 'Résultats détaillés'],
-                missing: ['Sessions illimitées', 'Examen simulé complet'],
+                features: ['Accès complet 7 jours', 'Toutes les sections', 'Sessions illimitées', 'Correction IA écrit et oral', 'Sans renouvellement'],
+                missing: [],
                 popular: false,
               },
               {
-                emoji: '🥈', name: 'Silver', price: '29,99 $', period: 'par mois',
+                emoji: '🥈', name: 'Mensuel', price: '19,99 $', period: 'par mois',
                 color: 'from-red-600 to-rose-500', border: 'border-red-300',
                 cta: 'bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-700 hover:to-rose-600 text-white',
                 url: process.env.NEXT_PUBLIC_STRIPE_SILVER_URL?.trim() ?? '/pricing',
-                features: ['Toutes les sections', 'Sessions illimitées', 'Correction IA avancée', 'Examen simulé complet', 'Dashboard progression'],
-                missing: ['Accès prioritaire nouveautés'],
-                popular: true,
+                features: ['Toutes les sections', 'Sessions illimitées', 'Correction IA avancée', 'Examen simulé complet', 'Annulable à tout moment'],
+                missing: [],
+                popular: false,
               },
               {
-                emoji: '🥇', name: 'Gold', price: '49,99 $', period: 'tous les 2 mois',
+                emoji: '🥇', name: 'Pack 3 mois', price: '44,99 $', period: 'tous les 3 mois · 15 $/mois',
                 color: 'from-yellow-400 to-amber-400', border: 'border-yellow-300',
                 cta: 'bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-slate-900',
                 url: process.env.NEXT_PUBLIC_STRIPE_GOLD_URL?.trim() ?? '/pricing',
-                features: ['Tout Silver inclus', 'Accès prioritaire', 'Sessions live 2×/mois', 'Ressources PDF & audio', 'Support WhatsApp prioritaire'],
+                features: ['Tout le Mensuel inclus', '−25 % vs mensuel', 'Accès prioritaire', 'Sessions live 2×/mois', 'Ressources PDF & audio', 'Support WhatsApp prioritaire'],
                 missing: [],
-                popular: false,
+                popular: true,
               },
             ].map((plan, i) => (
               <motion.div key={plan.name} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 + i * 0.08 }}
@@ -717,7 +717,7 @@ export default function Home() {
                 {plan.popular && <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 to-rose-500" />}
                 {plan.popular && (
                   <div className="absolute top-4 right-4">
-                    <span className="text-xs font-black bg-red-600 text-white px-3 py-1 rounded-full">🍁 Populaire</span>
+                    <span className="text-xs font-black bg-red-600 text-white px-3 py-1 rounded-full">🍁 Meilleur prix</span>
                   </div>
                 )}
                 <div className="p-6 flex-1">

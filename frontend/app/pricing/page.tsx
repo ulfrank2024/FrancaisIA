@@ -9,34 +9,33 @@ import { useAuth } from '../../lib/auth-context';
 const PLANS = [
   {
     id: 'bronze',
-    name: 'Bronze',
+    name: 'Découverte',
     emoji: '🥉',
-    price: '14,99 $',
-    period: 'paiement unique',
-    description: 'Pour découvrir la plateforme et tester vos bases.',
+    price: '9,99 $',
+    period: 'paiement unique · 7 jours',
+    description: 'Testez tout pendant une semaine, sans abonnement.',
     color: 'from-orange-400 to-amber-500',
     border: 'border-amber-200',
     ring: 'ring-amber-400',
     ctaClass: 'bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-500 hover:to-amber-600 text-white',
     features: [
-      '✓ Accès à 1 section au choix (CO, CE, EE ou EO)',
-      '✓ 10 sessions de pratique',
-      '✓ Correction IA pour Expression Écrite',
+      '✓ Accès complet pendant 7 jours',
+      '✓ Toutes les sections (CO, CE, EE, EO)',
+      '✓ Sessions illimitées',
+      '✓ Correction IA de l\'écrit et de l\'oral',
       '✓ Résultats et scores détaillés',
-      '✗ Sessions illimitées',
-      '✗ Simulation examen complet',
-      '✗ Accès prioritaire aux nouvelles épreuves',
+      '✓ Sans renouvellement automatique',
     ],
     paymentLink: process.env.NEXT_PUBLIC_STRIPE_BRONZE_URL?.trim() ?? '#',
     popular: false,
   },
   {
     id: 'silver',
-    name: 'Silver',
+    name: 'Mensuel',
     emoji: '🥈',
-    price: '29,99 $',
+    price: '19,99 $',
     period: 'par mois',
-    description: 'La solution complète pour une préparation sérieuse.',
+    description: 'La préparation complète, sans engagement.',
     color: 'from-slate-400 to-slate-500',
     border: 'border-indigo-400',
     ring: 'ring-indigo-400',
@@ -47,39 +46,41 @@ const PLANS = [
       '✓ Correction IA avancée + feedback détaillé',
       '✓ Simulation examen complet TCF Canada',
       '✓ Suivi de progression et dashboard',
-      '✗ Accès prioritaire aux nouvelles épreuves',
+      '✓ Annulable à tout moment',
     ],
     paymentLink: process.env.NEXT_PUBLIC_STRIPE_SILVER_URL?.trim() ?? '#',
-    popular: true,
+    popular: false,
   },
   {
     id: 'gold',
-    name: 'Gold',
+    name: 'Pack 3 mois',
     emoji: '🥇',
-    price: '49,99 $',
-    period: 'tous les 2 mois',
-    description: 'L\'offre premium pour maximiser vos chances de succès.',
+    price: '44,99 $',
+    period: 'tous les 3 mois · soit 15 $/mois',
+    description: 'La durée idéale pour préparer le TCF Canada. −25 % vs mensuel.',
     color: 'from-yellow-400 to-amber-400',
     border: 'border-yellow-300',
     ring: 'ring-yellow-400',
     ctaClass: 'bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-slate-900',
     features: [
-      '✓ Tout le plan Silver inclus',
+      '✓ Tout le plan Mensuel inclus',
       '✓ Accès prioritaire aux nouvelles épreuves',
       '✓ Sessions de groupe en direct (2/mois)',
       '✓ Ressources exclusives PDF et audio',
       '✓ Support prioritaire par WhatsApp',
-      '✓ Attestation de préparation officielle',
+      '✓ Attestation de préparation',
     ],
     paymentLink: process.env.NEXT_PUBLIC_STRIPE_GOLD_URL?.trim() ?? '#',
-    popular: false,
+    popular: true,
   },
 ];
 
 const FAQS = [
-  { q: 'Puis-je annuler mon abonnement à tout moment ?', a: 'Oui, vous pouvez annuler Silver ou Gold à tout moment depuis votre tableau de bord. L\'accès reste actif jusqu\'à la fin de la période payée.' },
-  { q: 'Le Bronze est-il remboursable ?', a: 'Oui, sous 14 jours après l\'achat si vous n\'avez pas utilisé plus de 3 sessions. Consultez notre politique de remboursement pour les détails.' },
-  { q: 'Comment fonctionne le plan Gold (tous les 2 mois) ?', a: 'Vous êtes facturé 49,99 $CA toutes les 8 semaines. Cela revient à environ 25 $CA/mois — une économie par rapport au Silver mensuel.' },
+  { q: 'Puis-je annuler mon abonnement à tout moment ?', a: 'Oui, vous pouvez annuler le Mensuel ou le Pack 3 mois à tout moment depuis votre tableau de bord. L\'accès reste actif jusqu\'à la fin de la période payée.' },
+  { q: 'Ai-je un code de réduction ?', a: 'Oui : avec le code LANCEMENT, obtenez −30 % sur votre premier paiement. Saisissez-le sur la page de paiement Stripe.' },
+  { q: 'L\'offre Découverte est-elle remboursable ?', a: 'Oui, sous 14 jours après l\'achat si vous n\'avez pas utilisé plus de 3 sessions. Consultez notre politique de remboursement pour les détails.' },
+  { q: 'Comment fonctionne le Pack 3 mois ?', a: 'Vous êtes facturé 44,99 $CA tous les 3 mois, soit 15 $CA/mois : 25 % moins cher que le Mensuel. Annulable à tout moment.' },
+  { q: 'L\'offre Découverte se renouvelle-t-elle ?', a: 'Non. Vous payez 9,99 $CA une seule fois pour 7 jours d\'accès complet. Aucun prélèvement ensuite.' },
   { q: 'Est-ce que la plateforme reconnaît mon niveau actuel ?', a: 'Oui, nos exercices couvrent les niveaux A2 à C1 du CECRL. Vous pouvez filtrer par niveau et suivre votre progression section par section.' },
   { q: 'Le paiement est-il sécurisé ?', a: 'Tous les paiements sont traités par Stripe, certifié PCI-DSS niveau 1. Nous ne stockons aucune donnée bancaire sur nos serveurs.' },
 ];
@@ -152,6 +153,12 @@ export default function PricingPage() {
           </div>
         </motion.div>
 
+        {/* Code de lancement */}
+        <div className="mb-6 rounded-2xl border-2 border-dashed border-red-300 bg-red-50 px-5 py-3 text-center text-sm text-red-800">
+          🎉 <strong>Offre de lancement</strong> : −30 % sur votre premier paiement avec le code{' '}
+          <span className="font-black tracking-wider bg-white border border-red-200 rounded-md px-2 py-0.5">LANCEMENT</span>
+        </div>
+
         {/* 3 plans payants */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {PLANS.map((plan, i) => (
@@ -163,7 +170,7 @@ export default function PricingPage() {
               {plan.popular && (
                 <div className="absolute top-4 right-4">
                   <span className="text-xs font-black bg-gradient-to-r from-indigo-500 to-violet-600 text-white px-3 py-1 rounded-full">
-                    ⭐ Populaire
+                    ⭐ Meilleur prix
                   </span>
                 </div>
               )}

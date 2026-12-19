@@ -10,9 +10,9 @@ import { useAuth } from '../../../lib/auth-context';
 
 const PLAN_META: Record<string, { label: string; color: string; badge: string; mthPrice: number }> = {
   free:   { label: 'Gratuit', color: 'from-slate-500 to-slate-600',     badge: 'bg-slate-800 text-slate-400 border-slate-700',           mthPrice: 0 },
-  bronze: { label: 'Bronze',  color: 'from-orange-400 to-amber-500',   badge: 'bg-orange-900/60 text-orange-400 border-orange-800',     mthPrice: 14.99 },
-  silver: { label: 'Silver',  color: 'from-indigo-500 to-violet-500',  badge: 'bg-indigo-900/60 text-indigo-400 border-indigo-800',     mthPrice: 29.99 },
-  gold:   { label: 'Gold',    color: 'from-yellow-400 to-amber-400',   badge: 'bg-yellow-900/60 text-yellow-400 border-yellow-800',     mthPrice: 49.99 / 2 },
+  bronze: { label: 'Découverte',  color: 'from-orange-400 to-amber-500',   badge: 'bg-orange-900/60 text-orange-400 border-orange-800',     mthPrice: 14.99 },
+  silver: { label: 'Mensuel',  color: 'from-indigo-500 to-violet-500',  badge: 'bg-indigo-900/60 text-indigo-400 border-indigo-800',     mthPrice: 29.99 },
+  gold:   { label: 'Pack 3 mois',    color: 'from-yellow-400 to-amber-400',   badge: 'bg-yellow-900/60 text-yellow-400 border-yellow-800',     mthPrice: 49.99 / 2 },
   pro:    { label: 'Pro (legacy)',   color: 'from-indigo-500 to-violet-500', badge: 'bg-indigo-900/60 text-indigo-400 border-indigo-800', mthPrice: 9.99 },
   annual: { label: 'Annuel (legacy)', color: 'from-emerald-500 to-teal-500', badge: 'bg-emerald-900/60 text-emerald-400 border-emerald-800', mthPrice: 79.99 / 12 },
 };
@@ -91,8 +91,9 @@ export default function AdminSubscriptionsPage() {
   const goldPaid    = active.filter(s => s.plan === 'gold');
   const proPaid     = active.filter(s => s.plan === 'pro');
   const annualPaid  = active.filter(s => s.plan === 'annual');
-  // MRR = abonnements récurrents uniquement (Bronze est un paiement unique de 30 jours)
-  const mrr = silverPaid.length * 29.99 + goldPaid.length * (49.99 / 2)
+  // MRR = abonnements récurrents uniquement (Découverte est un paiement unique de 7 jours)
+  // Équivalent mensuel au tarif actuel (Mensuel 19,99 $, Pack 3 mois 44,99 $ / 3)
+  const mrr = silverPaid.length * 19.99 + goldPaid.length * (44.99 / 3)
             + proPaid.length * 9.99 + annualPaid.length * (79.99 / 12);
   const expiringIn7 = active.filter(s => s.expiresAt && daysUntil(s.expiresAt) <= 7 && daysUntil(s.expiresAt) >= 0);
   const failed     = subs.filter(s => (s.status as string) === 'payment_failed');
@@ -183,9 +184,9 @@ export default function AdminSubscriptionsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
             { label: 'Prélèvements automatiques prévus', value: `${mrr.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' })} / mois`, icon: '🔁', color: 'from-indigo-400 to-violet-500',
-              sub: 'Moyenne mensuelle des abonnements Silver et Gold en cours (Gold : 49,99 $ tous les 2 mois). Pas encore encaissé.' },
-            { label: 'Bronze actifs',  value: bronzePaid.length,  icon: '🥉', color: 'from-orange-400 to-amber-500', sub: 'Paiement unique · 30 jours' },
-            { label: 'Silver + Gold actifs',  value: silverPaid.length + goldPaid.length, icon: '🥇', color: 'from-yellow-400 to-amber-500', sub: 'Abonnements renouvelés automatiquement' },
+              sub: 'Moyenne mensuelle des abonnements Mensuel et Pack 3 mois en cours (estimation au tarif actuel). Pas encore encaissé.' },
+            { label: 'Découverte actifs',  value: bronzePaid.length,  icon: '🥉', color: 'from-orange-400 to-amber-500', sub: 'Paiement unique · 7 jours' },
+            { label: 'Mensuel + Pack 3 mois actifs',  value: silverPaid.length + goldPaid.length, icon: '🥇', color: 'from-yellow-400 to-amber-500', sub: 'Abonnements renouvelés automatiquement' },
           ].map((s, i) => (
             <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
               className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
@@ -247,9 +248,9 @@ export default function AdminSubscriptionsPage() {
                   <select value={form.plan} onChange={e => setForm(p => ({ ...p, plan: e.target.value }))}
                     className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-indigo-500">
                     <option value="free">Gratuit</option>
-                    <option value="bronze">🥉 Bronze — 14,99 $ (unique)</option>
-                    <option value="silver">🥈 Silver — 29,99 $/mois</option>
-                    <option value="gold">🥇 Gold — 49,99 $/2 mois</option>
+                    <option value="bronze">🥉 Découverte — 9,99 $ (7 jours)</option>
+                    <option value="silver">🥈 Mensuel — 19,99 $/mois</option>
+                    <option value="gold">🥇 Pack 3 mois — 44,99 $/3 mois</option>
                     <option value="pro">Pro (legacy)</option>
                     <option value="annual">Annuel (legacy)</option>
                   </select>
@@ -274,7 +275,7 @@ export default function AdminSubscriptionsPage() {
         {/* Filtres liste */}
         <div className="flex gap-2 flex-wrap">
           <div className="flex gap-1 bg-slate-900 border border-slate-800 rounded-xl p-1">
-            {([['', 'Tous'], ['bronze', 'Bronze'], ['silver', 'Silver'], ['gold', 'Gold'], ['free', 'Gratuit']] as const).map(([val, label]) => (
+            {([['', 'Tous'], ['bronze', 'Découverte'], ['silver', 'Mensuel'], ['gold', 'Pack 3 mois'], ['free', 'Gratuit']] as const).map(([val, label]) => (
               <button key={val} onClick={() => setFilterPlan(val)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${filterPlan === val ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}>
                 {label}

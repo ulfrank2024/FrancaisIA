@@ -66,14 +66,7 @@ router.post('/correct', heavyAiLimit, async (req: Request, res: Response): Promi
   }
   const { text, section, prompt } = parsed.data;
 
-  // Bronze : correction IA uniquement pour EE
-  if (userPlan === 'bronze' && section !== 'EE') {
-    res.status(403).json({
-      error: 'Le plan Bronze inclut la correction IA uniquement pour l\'Expression Écrite (EE). Passez à Silver pour toutes les sections.',
-      code: 'BRONZE_EE_ONLY',
-    });
-    return;
-  }
+  // Découverte (bronze) : accès complet pendant 7 jours, comme les autres plans payants
 
   const userMessage = `Section TCF: ${section === 'EE' ? 'Expression Écrite' : 'Expression Orale'}
 ${prompt ? `Consigne: ${prompt}` : ''}

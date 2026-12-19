@@ -39,18 +39,18 @@ const PLAN_DETAILS: Record<PlanKey, {
     },
   },
   bronze: {
-    label: 'Bronze', badge: 'BRONZE',
+    label: 'Découverte', badge: 'DÉCOUVERTE',
     gradient: 'from-amber-500 to-orange-500', bg: 'bg-amber-50', border: 'border-amber-200', textColor: 'text-amber-700',
-    duration: 5,
+    duration: 7,
     access: {
-      EE: { type: 'limite', count: 15,   seriesCount: null, label: 'Simulateur IA',     subLabel: 'Sessions d\'écriture' },
-      EO: { type: 'limite', count: 15,   seriesCount: null, label: 'Sujets d\'actualités', subLabel: 'Sujets avec corrections' },
-      CE: { type: 'limite', count: null, seriesCount: 10,   label: 'Séries de quiz',    subLabel: 'Séries disponibles' },
-      CO: { type: 'limite', count: null, seriesCount: 10,   label: 'Séries d\'écoute',  subLabel: 'Séries disponibles' },
+      EE: { type: 'illimite', count: null, seriesCount: null, label: 'Simulateur IA',     subLabel: 'Accès illimité à la correction IA' },
+      EO: { type: 'illimite', count: null, seriesCount: null, label: 'Sujets d\'actualités', subLabel: 'Tous les sujets avec corrections' },
+      CE: { type: 'illimite', count: null, seriesCount: 40,   label: 'Séries de quiz',    subLabel: 'Séries disponibles' },
+      CO: { type: 'illimite', count: null, seriesCount: 40,   label: 'Séries d\'écoute',  subLabel: 'Séries disponibles' },
     },
   },
   silver: {
-    label: 'Silver', badge: 'SILVER',
+    label: 'Mensuel', badge: 'MENSUEL',
     gradient: 'from-slate-400 to-slate-600', bg: 'bg-slate-50', border: 'border-slate-300', textColor: 'text-slate-700',
     duration: 30,
     access: {
@@ -61,9 +61,9 @@ const PLAN_DETAILS: Record<PlanKey, {
     },
   },
   gold: {
-    label: 'Gold', badge: 'GOLD',
+    label: 'Pack 3 mois', badge: 'PACK 3 MOIS',
     gradient: 'from-yellow-400 to-amber-500', bg: 'bg-yellow-50', border: 'border-yellow-200', textColor: 'text-yellow-700',
-    duration: 60,
+    duration: 90,
     access: {
       EE: { type: 'illimite', count: null, seriesCount: null, label: 'Simulateur IA',     subLabel: 'Accès illimité à la correction IA' },
       EO: { type: 'illimite', count: null, seriesCount: null, label: 'Sujets d\'actualités', subLabel: 'Tous les sujets avec corrections' },

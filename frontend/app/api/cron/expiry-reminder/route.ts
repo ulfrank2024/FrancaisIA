@@ -5,7 +5,7 @@ import { sendBrevo } from '../../../../lib/email';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const PLAN_LABELS: Record<string, string> = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold' };
+const PLAN_LABELS: Record<string, string> = { bronze: 'Découverte (7 jours)', silver: 'Mensuel', gold: 'Pack 3 mois' };
 const PLAN_EMOJI: Record<string, string>  = { bronze: '🥉', silver: '🥈', gold: '🥇' };
 
 export async function GET(req: NextRequest) {

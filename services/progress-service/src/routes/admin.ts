@@ -232,7 +232,7 @@ router.get('/flux', async (req: Request, res: Response): Promise<void> => {
 
 // ── Ambassadeurs ─────────────────────────────────────────────────
 
-const PLAN_PRICES: Record<string, number> = { bronze: 14.99, silver: 29.99, gold: 24.99, pro: 9.99, annual: 6.66 };
+const PLAN_PRICES: Record<string, number> = { bronze: 9.99, silver: 19.99, gold: 15, pro: 9.99, annual: 6.66 }; // équivalent mensuel
 const SITE_URL = (process.env.SITE_URL ?? 'https://reussir-tcf.ca').trim();
 
 async function sendInviteEmail(email: string, commissionPct: number, token: string): Promise<void> {
