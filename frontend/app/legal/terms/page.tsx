@@ -2,129 +2,228 @@ import LegalLayout from '../../../components/LegalLayout';
 
 export const metadata = { title: "Conditions d'utilisation — RéussirTCF" };
 
+const SUPPORT = 'support@reussir-tcf.ca';
+
 export default function TermsPage() {
   return (
     <LegalLayout
       title="Conditions d'utilisation"
-      subtitle="Les règles qui régissent l'utilisation de la plateforme RéussirTCF"
+      subtitle="Les règles qui encadrent l'utilisation de RéussirTCF et l'achat de nos offres"
       icon="📋"
-      lastUpdated="13 juin 2026"
+      lastUpdated="19 décembre 2026"
     >
       <div className="space-y-10 text-slate-700 text-sm leading-relaxed">
 
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
           <p className="text-amber-800 font-medium">
-            En créant un compte sur RéussirTCF, vous acceptez ces conditions dans leur intégralité. Si vous n'êtes pas d'accord, veuillez ne pas utiliser le service.
+            En créant un compte, en utilisant la plateforme ou en effectuant un paiement, vous acceptez les présentes conditions
+            dans leur intégralité, ainsi que notre <a href="/legal/privacy" className="underline">politique de confidentialité</a> et
+            notre <a href="/legal/refund" className="underline">politique de remboursement</a>. Si vous n&apos;êtes pas d&apos;accord,
+            n&apos;utilisez pas le service.
           </p>
         </div>
 
-        <Section title="1. Description du service">
+        <Section title="1. Qui sommes-nous">
           <p>
-            RéussirTCF est une plateforme d'apprentissage en ligne qui propose une préparation aux 4 compétences du test TCF Canada (Compréhension Orale, Compréhension Écrite, Expression Écrite, Expression Orale) via un tuteur IA nommé Sophie.
+            RéussirTCF (« RéussirTCF », « nous ») est un service en ligne de préparation au test TCF Canada, accessible à l&apos;adresse
+            reussir-tcf.ca et exploité depuis le Canada. Pour toute question : <Mail />.
           </p>
-          <p className="mt-3">
-            Le service comprend : des exercices QCM, des corrections IA de textes écrits, des simulations d'examen complet, et un suivi de progression personnalisé.
-          </p>
-          <div className="bg-slate-50 rounded-xl p-4 mt-3">
-            <p className="text-slate-600 font-medium">⚠️ RéussirTCF n'est pas affilié à France Éducation International (FEI), organisateur officiel du TCF Canada. Nous sommes un service de préparation indépendant.</p>
+          <div className="bg-slate-50 rounded-xl p-4">
+            <p className="text-slate-600 font-medium">
+              ⚠️ RéussirTCF est un service <strong>indépendant</strong>. Il n&apos;est ni affilié, ni approuvé, ni mandaté par France
+              Éducation International (organisme qui conçoit le TCF), par Immigration, Réfugiés et Citoyenneté Canada (IRCC), ni par
+              aucun gouvernement ou centre d&apos;examen. Nos exercices sont des contenus d&apos;entraînement : ce ne sont pas des
+              sujets officiels.
+            </p>
           </div>
         </Section>
 
-        <Section title="2. Inscription et compte">
+        <Section title="2. Le service">
+          <p>
+            RéussirTCF propose des exercices d&apos;entraînement aux quatre épreuves du TCF Canada (compréhension orale, compréhension
+            écrite, expression écrite, expression orale), des corrections générées par intelligence artificielle, des simulations
+            d&apos;examen et un suivi de progression.
+          </p>
+          <p>
+            Le contenu, les fonctionnalités et le nombre d&apos;exercices peuvent évoluer, être ajoutés, modifiés ou retirés à tout
+            moment, sans que cela ouvre droit à un remboursement ou à une indemnité.
+          </p>
+        </Section>
+
+        <Section title="3. Aucune garantie de résultat">
+          <div className="bg-red-50 border border-red-200 rounded-xl p-4 space-y-2">
+            <p className="text-red-900">
+              RéussirTCF est un <strong>outil d&apos;entraînement</strong>. Nous ne garantissons <strong>aucun résultat</strong> :
+              ni score, ni niveau NCLC ou CECRL, ni réussite au TCF Canada, ni obtention d&apos;un visa, d&apos;un permis, de la
+              résidence permanente ou de la citoyenneté.
+            </p>
+            <p className="text-red-900">
+              Les scores, niveaux et estimations affichés sur la plateforme sont <strong>indicatifs</strong> et ne préjugent pas du
+              résultat obtenu à l&apos;examen officiel. Vous restez seul responsable de votre préparation, de votre inscription à
+              l&apos;examen et de vos démarches d&apos;immigration.
+            </p>
+          </div>
+        </Section>
+
+        <Section title="4. Corrections par intelligence artificielle">
+          <p>
+            Les corrections, notes, explications et conseils de « Sophie » sont produits automatiquement par un modèle
+            d&apos;intelligence artificielle. Ils peuvent comporter des <strong>erreurs, imprécisions ou omissions</strong> et ne
+            remplacent ni un examinateur officiel, ni un enseignant. Ils vous sont fournis à titre indicatif, sans garantie
+            d&apos;exactitude.
+          </p>
+        </Section>
+
+        <Section title="5. Votre compte">
           <ul className="list-disc pl-5 space-y-2">
-            <li>Vous devez avoir <strong>au moins 16 ans</strong> pour créer un compte</li>
-            <li>Vous êtes responsable de la confidentialité de vos identifiants de connexion</li>
-            <li>Un seul compte par personne est autorisé</li>
-            <li>Vous devez fournir des informations exactes lors de l'inscription</li>
-            <li>Vous êtes responsable de toute activité effectuée depuis votre compte</li>
+            <li>Vous devez avoir <strong>au moins 16 ans</strong> pour créer un compte.</li>
+            <li>Vous devez fournir des informations exactes et une adresse e-mail valide.</li>
+            <li><strong>Un compte = une personne.</strong> Le partage, la revente, le prêt ou l&apos;utilisation simultanée d&apos;un compte par plusieurs personnes sont interdits.</li>
+            <li>Vous êtes responsable de la confidentialité de vos identifiants et de toute activité réalisée depuis votre compte.</li>
           </ul>
         </Section>
 
-        <Section title="3. Abonnements et paiement">
-          <SubSection title="3.1 Plans disponibles">
+        <Section title="6. Offres, prix et paiement">
+          <SubSection title="6.1 Offres">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2">
               {[
-                { plan: 'Gratuit', price: '0$/mois', features: ['5 sessions/mois', 'CO et CE uniquement', 'Tableau de bord basique'] },
-                { plan: 'Pro', price: '9,99$/mois', features: ['Sessions illimitées', '4 compétences', 'Sophie IA complète', 'Examens simulés'] },
-                { plan: 'Annuel', price: '79,99$/an', features: ['Tout le plan Pro', '-33% de réduction', 'Support prioritaire'] },
+                { plan: 'Découverte', price: '9,99 $ CA', detail: 'Paiement unique · 7 jours d’accès complet · sans renouvellement' },
+                { plan: 'Mensuel', price: '19,99 $ CA / mois', detail: 'Abonnement renouvelé automatiquement chaque mois' },
+                { plan: 'Pack 3 mois', price: '44,99 $ CA / 3 mois', detail: 'Abonnement renouvelé automatiquement tous les 3 mois' },
               ].map(p => (
                 <div key={p.plan} className="bg-slate-50 border border-slate-200 rounded-xl p-4">
                   <div className="font-black text-slate-900">{p.plan}</div>
-                  <div className="text-indigo-600 font-bold text-lg">{p.price}</div>
-                  <ul className="mt-2 space-y-1">
-                    {p.features.map(f => <li key={f} className="text-xs text-slate-500">✓ {f}</li>)}
-                  </ul>
+                  <div className="text-red-600 font-bold">{p.price}</div>
+                  <p className="mt-1 text-xs text-slate-500">{p.detail}</p>
                 </div>
               ))}
             </div>
+            <p className="mt-3">Le détail de chaque offre est présenté sur la <a href="/pricing" className="text-red-600 underline">page des tarifs</a>. Les prix sont en dollars canadiens. Les taxes éventuellement applicables s&apos;ajoutent au prix affiché.</p>
           </SubSection>
-          <SubSection title="3.2 Renouvellement automatique">
-            <p>Les abonnements sont renouvelés automatiquement à la fin de chaque période. Vous pouvez annuler à tout moment depuis votre profil, au moins 24h avant le renouvellement.</p>
+          <SubSection title="6.2 Paiement">
+            <p>Les paiements sont traités par notre prestataire <strong>Stripe</strong>. Nous n&apos;avons jamais accès à vos numéros de carte. L&apos;accès est activé dès la confirmation du paiement.</p>
           </SubSection>
-          <SubSection title="3.3 Taxes">
-            <p>Les prix indiqués sont en dollars canadiens (CAD). Les taxes applicables (TPS/TVQ) sont ajoutées au moment du paiement selon votre province de résidence.</p>
+          <SubSection title="6.3 Renouvellement automatique et annulation">
+            <p>
+              Les offres Mensuel et Pack 3 mois sont <strong>renouvelées et prélevées automatiquement</strong> à la fin de chaque
+              période, au tarif en vigueur, jusqu&apos;à annulation. Pour annuler, écrivez à <Mail /> depuis l&apos;adresse de votre
+              compte <strong>au moins 48 heures avant</strong> la date de renouvellement. L&apos;annulation arrête les prélèvements
+              futurs ; votre accès reste actif jusqu&apos;à la fin de la période déjà payée.
+            </p>
+          </SubSection>
+          <SubSection title="6.4 Modification des prix">
+            <p>Nous pouvons modifier nos prix à tout moment. Pour un abonnement en cours, le nouveau prix ne s&apos;applique qu&apos;à partir du renouvellement suivant, après vous en avoir informé par e-mail.</p>
+          </SubSection>
+          <SubSection title="6.5 Codes promotionnels">
+            <p>Les codes promotionnels (par exemple LANCEMENT) sont limités à une utilisation par personne, n&apos;ont aucune valeur monétaire, ne sont pas cumulables et peuvent être modifiés ou retirés à tout moment.</p>
           </SubSection>
         </Section>
 
-        <Section title="4. Propriété intellectuelle">
-          <p>Tous les contenus de la plateforme (questions TCF, textes, corrections IA, design, logo, code) sont la propriété exclusive de RéussirTCF Inc. ou de ses partenaires, et sont protégés par le droit d'auteur canadien.</p>
-          <p className="mt-3">Il vous est <strong>interdit de</strong> :</p>
-          <ul className="list-disc pl-5 space-y-1 mt-2">
-            <li>Copier, reproduire ou redistribuer les questions et contenus</li>
-            <li>Utiliser des robots ou scripts pour extraire des données (scraping)</li>
-            <li>Vendre ou louer l'accès à votre compte</li>
-            <li>Contourner les mesures de sécurité de la plateforme</li>
+        <Section title="7. Aucun remboursement">
+          <div className="bg-slate-900 text-white rounded-xl p-5 space-y-2">
+            <p className="font-bold">Toutes les ventes sont finales.</p>
+            <p className="text-slate-300">
+              Le service est un contenu numérique fourni immédiatement après le paiement. Aucun remboursement, total ou partiel,
+              n&apos;est accordé, notamment pour : une période entamée ou non utilisée, un abonnement renouvelé faute d&apos;annulation
+              dans les délais, un changement d&apos;avis, l&apos;absence d&apos;utilisation, un résultat insatisfaisant à
+              l&apos;examen, ou une suspension de compte pour non-respect des présentes conditions.
+            </p>
+          </div>
+          <p>Seule exception : une <strong>erreur de facturation de notre part</strong> (par exemple un double prélèvement), qui sera corrigée. Voir la <a href="/legal/refund" className="text-red-600 underline">politique de remboursement</a>.</p>
+        </Section>
+
+        <Section title="8. Contestations de paiement (rétrofacturations)">
+          <p>
+            Avant de contester un paiement auprès de votre banque, contactez-nous à <Mail /> : la plupart des problèmes se règlent
+            rapidement. Toute contestation injustifiée ou abusive entraîne la <strong>suspension immédiate du compte</strong>. Nous
+            nous réservons le droit de fournir à la banque les preuves d&apos;achat et d&apos;utilisation du service et de réclamer
+            les montants dus ainsi que les frais engagés.
+          </p>
+        </Section>
+
+        <Section title="9. Propriété intellectuelle">
+          <p>Les contenus de la plateforme (questions, textes, audios, corrections, design, logo, code) sont protégés par le droit d&apos;auteur et appartiennent à RéussirTCF ou à ses concédants. Votre achat vous donne un droit d&apos;accès personnel, non exclusif et non transférable, pour la durée payée.</p>
+          <p>Il est <strong>interdit</strong> de :</p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>copier, enregistrer, capturer, télécharger, reproduire, publier ou revendre tout ou partie des contenus ;</li>
+            <li>extraire des données au moyen de robots ou de scripts (scraping) ;</li>
+            <li>contourner les mesures de protection de la plateforme ou des examens ;</li>
+            <li>utiliser les contenus pour créer un service concurrent ou entraîner un modèle d&apos;intelligence artificielle.</li>
           </ul>
         </Section>
 
-        <Section title="5. Comportement acceptable">
-          <p>En utilisant RéussirTCF, vous vous engagez à :</p>
-          <ul className="list-disc pl-5 space-y-1 mt-2">
-            <li>Utiliser le service à des fins légales et personnelles uniquement</li>
-            <li>Ne pas soumettre de contenu offensant, haineux ou illégal dans les exercices d'expression</li>
-            <li>Ne pas tenter de contourner les limites d'utilisation du plan gratuit</li>
-            <li>Ne pas partager votre compte avec d'autres personnes</li>
+        <Section title="10. Utilisation acceptable">
+          <ul className="list-disc pl-5 space-y-1">
+            <li>Utiliser le service à des fins personnelles et légales uniquement.</li>
+            <li>Ne pas tenter de pirater, surcharger, tester les failles ou perturber la plateforme.</li>
+            <li>Ne pas soumettre de contenu illégal, haineux, harcelant ou portant atteinte aux droits d&apos;autrui.</li>
+            <li>Ne pas créer plusieurs comptes pour contourner les limites de l&apos;offre gratuite.</li>
           </ul>
         </Section>
 
-        <Section title="6. Disponibilité du service">
-          <p>Nous nous efforçons de maintenir une disponibilité de <strong>99,5%</strong> par mois. Des maintenances planifiées peuvent survenir, annoncées 48h à l'avance par email. RéussirTCF ne saurait être tenu responsable des interruptions dues à des facteurs hors de notre contrôle (pannes réseau, force majeure).</p>
+        <Section title="11. Suspension et résiliation">
+          <p>
+            Nous pouvons suspendre ou supprimer un compte, <strong>sans préavis et sans remboursement</strong>, en cas de violation
+            des présentes conditions, de fraude, de partage de compte, de contestation abusive de paiement ou d&apos;atteinte à la
+            sécurité de la plateforme. Vous pouvez demander la suppression de votre compte à tout moment à <Mail />.
+          </p>
         </Section>
 
-        <Section title="7. Limitation de responsabilité">
+        <Section title="12. Disponibilité du service">
+          <p>
+            Le service est fourni « <strong>tel quel</strong> » et « <strong>selon disponibilité</strong> ». Nous faisons de notre
+            mieux pour qu&apos;il fonctionne correctement, mais nous ne garantissons pas qu&apos;il sera ininterrompu, exempt
+            d&apos;erreurs ou compatible avec tous les appareils. Des interruptions peuvent survenir (maintenance, panne d&apos;un
+            prestataire, problème de réseau, force majeure) sans ouvrir droit à indemnité.
+          </p>
+        </Section>
+
+        <Section title="13. Limitation de responsabilité">
           <div className="bg-slate-50 rounded-xl p-4 space-y-2">
-            <p>RéussirTCF est un outil de <strong>préparation</strong> au TCF Canada. Nous ne garantissons pas un score spécifique à l'examen officiel.</p>
-            <p>La responsabilité maximale de RéussirTCF Inc. est limitée au montant payé pour l'abonnement au cours des 3 derniers mois.</p>
-            <p>Nous déclinons toute responsabilité pour les décisions d'immigration basées sur les estimations de score de la plateforme.</p>
+            <p>Dans toute la mesure permise par la loi :</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>RéussirTCF n&apos;est pas responsable des dommages indirects, accessoires ou consécutifs, notamment la perte de chance, l&apos;échec à un examen, le refus ou le retard d&apos;une demande d&apos;immigration, la perte de revenus ou de données ;</li>
+              <li>nous ne sommes pas responsables des décisions que vous prenez sur la base des scores, estimations ou corrections affichés ;</li>
+              <li>notre responsabilité totale, toutes causes confondues, est limitée au montant que vous nous avez payé au cours des <strong>3 mois</strong> précédant l&apos;événement.</li>
+            </ul>
           </div>
         </Section>
 
-        <Section title="8. Résiliation">
-          <ul className="list-disc pl-5 space-y-2">
-            <li><strong>Par vous</strong> : Vous pouvez supprimer votre compte à tout moment depuis Paramètres &gt; Compte &gt; Supprimer mon compte</li>
-            <li><strong>Par RéussirTCF</strong> : Nous pouvons suspendre ou résilier votre compte en cas de violation des présentes conditions, sans préavis</li>
-            <li>Après résiliation, vos données sont supprimées conformément à notre politique de confidentialité</li>
-          </ul>
+        <Section title="14. Indemnisation">
+          <p>Vous vous engagez à indemniser RéussirTCF de toute réclamation, perte ou dépense (y compris des frais juridiques raisonnables) résultant de votre violation des présentes conditions ou d&apos;une utilisation illicite du service.</p>
         </Section>
 
-        <Section title="9. Modifications">
-          <p>RéussirTCF se réserve le droit de modifier ces conditions. Toute modification sera notifiée par email 30 jours avant son entrée en vigueur. La poursuite de l'utilisation vaut acceptation.</p>
+        <Section title="15. Programme ambassadeur">
+          <p>Les commissions des ambassadeurs sont calculées sur les montants réellement encaissés. Une commission peut être annulée en cas de remboursement, de contestation de paiement, d&apos;auto-parrainage ou de fraude. Nous pouvons modifier ou mettre fin au programme à tout moment.</p>
         </Section>
 
-        <Section title="10. Droit applicable">
-          <p>Ces conditions sont régies par les lois de la province de <strong>Québec</strong> et les lois fédérales du <strong>Canada</strong>. Tout litige sera soumis à la compétence exclusive des tribunaux de Montréal, Québec.</p>
+        <Section title="16. Modifications des conditions">
+          <p>Nous pouvons modifier ces conditions. La version en vigueur est celle publiée sur cette page, avec sa date de mise à jour. En cas de changement important, nous vous en informerons par e-mail ou sur le site. Continuer à utiliser le service après la modification vaut acceptation.</p>
+        </Section>
+
+        <Section title="17. Droit applicable">
+          <p>
+            Les présentes conditions sont régies par les lois de la province de <strong>Québec</strong> et les lois fédérales du
+            Canada qui s&apos;y appliquent. Si une clause est jugée invalide, les autres restent en vigueur.
+          </p>
+          <p className="text-slate-500">
+            Rien dans les présentes conditions ne limite les droits que la loi vous accorde et auxquels il est impossible de renoncer
+            (notamment, pour les consommateurs du Québec, ceux prévus par la Loi sur la protection du consommateur).
+          </p>
         </Section>
 
         <div className="bg-slate-900 text-white rounded-2xl p-6 text-center">
-          <p className="font-bold mb-2">Des questions sur nos conditions ?</p>
-          <a href="mailto:legal@reussir-tcf.ca" className="text-indigo-400 hover:text-indigo-300 transition-colors font-semibold">
-            legal@reussir-tcf.ca
-          </a>
+          <p className="font-bold mb-2">Une question sur ces conditions ?</p>
+          <a href={`mailto:${SUPPORT}`} className="text-red-400 hover:text-red-300 transition-colors font-semibold">{SUPPORT}</a>
         </div>
 
       </div>
     </LegalLayout>
   );
+}
+
+function Mail() {
+  return <a href={`mailto:${SUPPORT}`} className="text-red-600 hover:underline font-medium">{SUPPORT}</a>;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {

@@ -529,7 +529,7 @@ export default function Home() {
           </div>
 
           <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center text-sm text-slate-400 mt-8">
-            🛡️ Satisfait ou remboursé — 14 jours · Paiement sécurisé par Stripe · Annulation à tout moment
+            🔒 Paiement sécurisé par Stripe · Abonnements annulables à tout moment · Plan gratuit pour tester avant d'acheter
           </motion.p>
         </div>
       </section>

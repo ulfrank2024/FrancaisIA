@@ -78,7 +78,7 @@ const PLANS = [
 const FAQS = [
   { q: 'Puis-je annuler mon abonnement à tout moment ?', a: 'Oui, vous pouvez annuler le Mensuel ou le Pack 3 mois à tout moment depuis votre tableau de bord. L\'accès reste actif jusqu\'à la fin de la période payée.' },
   { q: 'Ai-je un code de réduction ?', a: 'Oui : avec le code LANCEMENT, obtenez −30 % sur votre premier paiement. Saisissez-le sur la page de paiement Stripe.' },
-  { q: 'L\'offre Découverte est-elle remboursable ?', a: 'Oui, sous 14 jours après l\'achat si vous n\'avez pas utilisé plus de 3 sessions. Consultez notre politique de remboursement pour les détails.' },
+  { q: 'Puis-je être remboursé ?', a: 'Non : toutes les ventes sont finales, car l\'accès est immédiat. Testez d\'abord gratuitement avec le plan Gratuit, ou à petit prix avec l\'offre Découverte (7 jours). Voir notre politique de remboursement.' },
   { q: 'Comment fonctionne le Pack 3 mois ?', a: 'Vous êtes facturé 44,99 $CA tous les 3 mois, soit 15 $CA/mois : 25 % moins cher que le Mensuel. Annulable à tout moment.' },
   { q: 'L\'offre Découverte se renouvelle-t-elle ?', a: 'Non. Vous payez 9,99 $CA une seule fois pour 7 jours d\'accès complet. Aucun prélèvement ensuite.' },
   { q: 'Est-ce que la plateforme reconnaît mon niveau actuel ?', a: 'Oui, nos exercices couvrent les niveaux A2 à C1 du CECRL. Vous pouvez filtrer par niveau et suivre votre progression section par section.' },
@@ -216,13 +216,15 @@ export default function PricingPage() {
           ))}
         </div>
 
-        {/* Garantie */}
+        {/* Avant d'acheter */}
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}
           className="mt-12 bg-gradient-to-br from-red-50 to-slate-50 border border-red-100 rounded-2xl p-8 text-center">
-          <div className="text-4xl mb-3">🛡️</div>
-          <h3 className="font-black text-slate-800 text-xl mb-2">Satisfait ou remboursé — 14 jours</h3>
+          <div className="text-4xl mb-3">🎁</div>
+          <h3 className="font-black text-slate-800 text-xl mb-2">Testez avant d&apos;acheter</h3>
           <p className="text-slate-500 text-sm max-w-lg mx-auto">
-            Si RéussirTCF ne vous convient pas dans les 14 premiers jours, nous vous remboursons intégralement. Sans condition, sans question.
+            Essayez gratuitement chaque épreuve, ou toute la plateforme pendant 7 jours avec l&apos;offre Découverte.
+            Les ventes étant finales, aucun remboursement n&apos;est accordé —{' '}
+            <a href="/legal/refund" className="underline">politique de remboursement</a>.
           </p>
         </motion.div>
 
