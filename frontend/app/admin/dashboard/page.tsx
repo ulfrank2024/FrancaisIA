@@ -78,13 +78,15 @@ const EMPTY_EE_FORM: BankSessionInput = {
 
 function StatCard({ label, value, icon, color, href, sub }: { label: string; value: string | number; icon: string; color: string; href?: string; sub?: string }) {
   const inner = (
-    <div className={`bg-slate-900 border border-slate-800 rounded-2xl p-5 h-full ${href ? 'hover:border-slate-600 transition-colors group cursor-pointer' : ''}`}>
-      <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center text-lg mb-3`}>{icon}</div>
-      <div className="text-3xl font-black text-white">{typeof value === 'number' ? value.toLocaleString('fr-CA') : value}</div>
-      <div className={`text-xs mt-0.5 ${href ? 'text-slate-400 group-hover:text-slate-300 transition-colors' : 'text-slate-500'}`}>
-        {label}{href ? ' →' : ''}
+    <div className={`bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-3 h-full flex items-center gap-3 ${href ? 'hover:border-slate-600 transition-colors group cursor-pointer' : ''}`}>
+      <div className={`w-9 h-9 flex-shrink-0 rounded-lg bg-gradient-to-br ${color} flex items-center justify-center text-base`}>{icon}</div>
+      <div className="min-w-0">
+        <div className="text-xl font-black text-white leading-tight">{typeof value === 'number' ? value.toLocaleString('fr-CA') : value}</div>
+        <div className={`text-xs truncate ${href ? 'text-slate-400 group-hover:text-slate-300 transition-colors' : 'text-slate-500'}`}>
+          {label}{href ? ' →' : ''}
+        </div>
+        {sub && <div className="text-[11px] text-slate-600">{sub}</div>}
       </div>
-      {sub && <div className="text-xs text-slate-600 mt-1">{sub}</div>}
     </div>
   );
   return <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="h-full">
@@ -891,23 +893,20 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col md:flex-row">
       <AdminNav />
-      <div className="flex-1 min-w-0 px-4 sm:px-8 py-8 space-y-8">
+      <div className="flex-1 min-w-0 px-4 sm:px-6 pb-6 space-y-4">
 
         {/* Header + Onglets */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-3xl font-black">RéussirTCF Admin ⚡</h1>
-              <p className="text-slate-400 mt-1 text-sm">Tableau de bord administrateur</p>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-950/50 border border-emerald-800 px-3 py-1.5 rounded-full">
+        <div className="sticky top-14 md:top-0 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-3 pb-2.5 bg-slate-950/95 backdrop-blur border-b border-slate-800/80 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h1 className="text-lg font-black leading-none">Tableau de bord ⚡</h1>
+            <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 bg-emerald-950/50 border border-emerald-800 px-2 py-1 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               Services actifs
             </div>
           </div>
 
           {/* Onglets */}
-          <div className="flex gap-1 bg-slate-900/60 border border-slate-800 rounded-xl p-1 overflow-x-auto max-w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <div className="flex gap-1 bg-slate-900/60 border border-slate-800 rounded-lg p-0.5 overflow-x-auto max-w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {[
               { key: 'overview',   label: 'Vue d\'ensemble', icon: '📊' },
               { key: 'banque-co',  label: 'Banque CO',       icon: '🎧' },
@@ -918,36 +917,36 @@ export default function AdminDashboard() {
               { key: 'acces',      label: 'Accès',           icon: '🔑' },
             ].map(tab => (
               <button key={tab.key} onClick={() => setAdminTab(tab.key as typeof adminTab)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all flex-shrink-0
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all flex-shrink-0
                   ${adminTab === tab.key
                     ? 'bg-violet-600 text-white shadow'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
                 {tab.icon} {tab.label}
                 {tab.key === 'banque-co' && bankCoQuestions.length > 0 && (
-                  <span className="bg-sky-500/40 text-sky-200 text-xs px-2 py-0.5 rounded-full">{bankCoQuestions.length}</span>
+                  <span className="bg-sky-500/40 text-sky-200 text-[10px] px-1.5 py-0.5 rounded-full">{bankCoQuestions.length}</span>
                 )}
                 {tab.key === 'banque-ce' && bankQuestions.length > 0 && (
-                  <span className="bg-violet-500/40 text-violet-200 text-xs px-2 py-0.5 rounded-full">{bankQuestions.length}</span>
+                  <span className="bg-violet-500/40 text-violet-200 text-[10px] px-1.5 py-0.5 rounded-full">{bankQuestions.length}</span>
                 )}
                 {tab.key === 'banque-ee' && eeSessions.length > 0 && (
-                  <span className="bg-emerald-500/40 text-emerald-200 text-xs px-2 py-0.5 rounded-full">{eeSessions.length}</span>
+                  <span className="bg-emerald-500/40 text-emerald-200 text-[10px] px-1.5 py-0.5 rounded-full">{eeSessions.length}</span>
                 )}
                 {tab.key === 'banque-eo' && eoSessions.length > 0 && (
-                  <span className="bg-rose-500/40 text-rose-200 text-xs px-2 py-0.5 rounded-full">{eoSessions.length}</span>
+                  <span className="bg-rose-500/40 text-rose-200 text-[10px] px-1.5 py-0.5 rounded-full">{eoSessions.length}</span>
                 )}
                 {tab.key === 'acces' && users.filter(u => u.plan !== 'free').length > 0 && (
-                  <span className="bg-emerald-500/40 text-emerald-200 text-xs px-2 py-0.5 rounded-full">{users.filter(u => u.plan !== 'free').length}</span>
+                  <span className="bg-emerald-500/40 text-emerald-200 text-[10px] px-1.5 py-0.5 rounded-full">{users.filter(u => u.plan !== 'free').length}</span>
                 )}
               </button>
             ))}
           </div>
-        </motion.div>
+        </div>
 
         {/* ════════════════════════════ VUE D'ENSEMBLE ══════════════════════════ */}
         {adminTab === 'overview' && (
           <>
             {/* Métriques */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { label: 'Utilisateurs actifs',   value: stats?.totalUsers ?? 0,         icon: '👥', color: 'from-indigo-500 to-violet-500', href: '/admin/users' },
                 { label: 'Sessions TCF totales',   value: stats?.totalSessions ?? 0,      icon: '📊', color: 'from-sky-500 to-cyan-500' },
@@ -960,34 +959,34 @@ export default function AdminDashboard() {
             </div>
 
             {/* Banque + Activité */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-                className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <div>
-                    <h2 className="font-black text-lg">Banque de questions 📚</h2>
+                    <h2 className="font-black text-sm">Banque de questions 📚</h2>
                     <p className="text-xs text-slate-500 mt-0.5">{questions.length} questions en base</p>
                   </div>
                   <div className="flex gap-2 flex-wrap">
                     <button onClick={() => setAdminTab('banque-co')}
-                      className="text-xs text-sky-400 hover:text-sky-300 bg-sky-950/40 border border-sky-800 px-3 py-1.5 rounded-lg transition-colors">
+                      className="text-xs text-sky-400 hover:text-sky-300 bg-sky-950/40 border border-sky-800 px-2 py-1 rounded-md transition-colors">
                       Gérer CO →
                     </button>
                     <button onClick={() => setAdminTab('banque-eo')}
-                      className="text-xs text-rose-400 hover:text-rose-300 bg-rose-950/40 border border-rose-800 px-3 py-1.5 rounded-lg transition-colors">
+                      className="text-xs text-rose-400 hover:text-rose-300 bg-rose-950/40 border border-rose-800 px-2 py-1 rounded-md transition-colors">
                       Gérer EO →
                     </button>
                     <button onClick={() => setAdminTab('banque-ee')}
-                      className="text-xs text-emerald-400 hover:text-emerald-300 bg-emerald-950/40 border border-emerald-800 px-3 py-1.5 rounded-lg transition-colors">
+                      className="text-xs text-emerald-400 hover:text-emerald-300 bg-emerald-950/40 border border-emerald-800 px-2 py-1 rounded-md transition-colors">
                       Gérer EE →
                     </button>
                     <button onClick={() => setAdminTab('banque-ce')}
-                      className="text-xs text-violet-400 hover:text-violet-300 bg-violet-950/40 border border-violet-800 px-3 py-1.5 rounded-lg transition-colors">
+                      className="text-xs text-violet-400 hover:text-violet-300 bg-violet-950/40 border border-violet-800 px-2 py-1 rounded-md transition-colors">
                       Gérer CE →
                     </button>
                   </div>
                 </div>
-                <div className="space-y-3 mb-5">
+                <div className="space-y-2 mb-3">
                   {['CO', 'CE', 'EE', 'EO'].map(section => {
                     const count = qBySection[section] ?? 0;
                     const max = section === 'CO' || section === 'CE' ? 40 : section === 'EE' ? 18 : 15;
@@ -995,14 +994,14 @@ export default function AdminDashboard() {
                     const meta = SECTION_META[section];
                     return (
                       <div key={section}>
-                        <div className="flex items-center justify-between text-xs mb-1.5">
+                        <div className="flex items-center justify-between text-xs mb-1">
                           <span className="flex items-center gap-1.5 text-slate-300">
                             <span>{meta.icon}</span><span className="font-bold">{section}</span>
                             <span className="text-slate-500">{meta.label}</span>
                           </span>
                           <span className="text-slate-400 font-bold">{count} / {max}</span>
                         </div>
-                        <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                           <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.7, delay: 0.2 }}
                             className={`h-full rounded-full bg-gradient-to-r ${meta.color}`} />
                         </div>
@@ -1010,11 +1009,11 @@ export default function AdminDashboard() {
                     );
                   })}
                 </div>
-                <div className="border-t border-slate-800 pt-4">
-                  <p className="text-xs text-slate-500 mb-2">Répartition par niveau</p>
-                  <div className="flex flex-wrap gap-2">
+                <div className="border-t border-slate-800 pt-3">
+                  <p className="text-xs text-slate-500 mb-1.5">Répartition par niveau</p>
+                  <div className="flex flex-wrap gap-1.5">
                     {['A2', 'B1', 'B2', 'C1', 'C2'].map(level => (
-                      <div key={level} className="flex items-center gap-1.5 bg-slate-800 rounded-lg px-3 py-1.5">
+                      <div key={level} className="flex items-center gap-1.5 bg-slate-800 rounded-md px-2 py-1">
                         <span className="text-xs font-black text-white">{level}</span>
                         <span className="text-xs text-slate-400">{qByLevel[level] ?? 0}</span>
                       </div>
@@ -1024,10 +1023,10 @@ export default function AdminDashboard() {
               </motion.div>
 
               <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                <h2 className="font-black text-lg mb-5">Activité par section 📈</h2>
+                className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <h2 className="font-black text-sm mb-3">Activité par section 📈</h2>
                 {stats?.sessionsBySection && Object.keys(stats.sessionsBySection).length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {['CO', 'CE', 'EE', 'EO'].map(section => {
                       const count = stats.sessionsBySection?.[section] ?? 0;
                       const avg = stats.avgScoresBySection?.[section] ?? 0;
@@ -1035,9 +1034,9 @@ export default function AdminDashboard() {
                       const pct = Math.round((count / maxCount) * 100);
                       const meta = SECTION_META[section];
                       return (
-                        <div key={section} className={`${meta.bg} border border-slate-800 rounded-xl p-4`}>
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-bold flex items-center gap-2">{meta.icon} {section}
+                        <div key={section} className={`${meta.bg} border border-slate-800 rounded-lg px-3 py-2`}>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-xs font-bold flex items-center gap-2">{meta.icon} {section}
                               <span className="text-xs text-slate-400 font-normal">{meta.label}</span>
                             </span>
                             <div className="flex items-center gap-3 text-xs">
@@ -1054,29 +1053,29 @@ export default function AdminDashboard() {
                     })}
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-10 text-slate-600">
-                    <span className="text-4xl mb-3">📊</span>
+                  <div className="flex flex-col items-center justify-center py-5 text-slate-600">
+                    <span className="text-2xl mb-1.5">📊</span>
                     <p className="text-sm">Aucune session enregistrée pour l&apos;instant.</p>
                   </div>
                 )}
               </motion.div>
             </div>
 
-            {/* Abonnements */}
-            <div className="grid grid-cols-1 gap-6">
+            {/* Abonnements + Actions rapides */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
-                className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                <div className="flex items-center justify-between mb-5">
-                  <h2 className="font-black text-lg">Abonnements 💳</h2>
+                className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="font-black text-sm">Abonnements 💳</h2>
                   <Link href="/admin/subscriptions" className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">Gérer →</Link>
                 </div>
                 {subTotal > 0 ? (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {Object.entries(stats?.subscriptions ?? {}).map(([plan, count]) => {
                       const pct = Math.round((count / subTotal) * 100);
                       return (
                         <div key={plan}>
-                          <div className="flex items-center justify-between text-sm mb-1.5">
+                          <div className="flex items-center justify-between text-xs mb-1">
                             <span className="flex items-center gap-2">
                               <span className={`w-2.5 h-2.5 rounded-full ${planColors[plan] ?? 'bg-slate-500'}`} />
                               <span className="text-slate-300 font-medium">{planLabels[plan] ?? plan}</span>
@@ -1095,27 +1094,48 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-8 text-slate-600">
-                    <span className="text-4xl mb-3">💳</span>
+                  <div className="flex flex-col items-center justify-center py-4 text-slate-600">
+                    <span className="text-2xl mb-1.5">💳</span>
                     <p className="text-sm">Aucun abonnement actif</p>
                     <Link href="/admin/subscriptions" className="mt-3 text-xs text-indigo-400 hover:underline">Attribuer manuellement →</Link>
                   </div>
                 )}
               </motion.div>
 
+              {/* Actions rapides */}
+            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
+              className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <h2 className="font-black text-sm mb-3">Actions rapides ⚡</h2>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { label: 'Ajouter CO', icon: '🎧', color: 'hover:border-sky-700 hover:bg-sky-950/30', action: () => { setAdminTab('banque-co'); setTimeout(openCreateCo, 50); } },
+                  { label: 'Ajouter CE', icon: '📖', color: 'hover:border-violet-700 hover:bg-violet-950/30', action: () => { setAdminTab('banque-ce'); setTimeout(openCreate, 50); } },
+                  { label: 'Ajouter EE', icon: '✍️', color: 'hover:border-emerald-700 hover:bg-emerald-950/30', action: () => { setAdminTab('banque-ee'); setTimeout(openCreateEe, 50); } },
+                  { label: 'Ajouter EO', icon: '🎤', color: 'hover:border-rose-700 hover:bg-rose-950/30', action: () => { setAdminTab('banque-eo'); setTimeout(openCreateEo, 50); } },
+                  { label: 'Aperçu CE', icon: '📖', color: 'hover:border-sky-700 hover:bg-sky-950/30', action: () => window.open('/admin/preview-ce', '_blank') },
+                  { label: 'Audio CO', icon: '🎵', color: 'hover:border-sky-700 hover:bg-sky-950/30', action: () => window.open('/admin/bank-co', '_blank') },
+                ].map(a => (
+                  <button key={a.label} onClick={a.action}
+                    className={`flex flex-col items-center justify-center gap-1 bg-slate-800/60 border border-slate-700 rounded-lg py-2.5 px-2 text-center transition-all ${a.color}`}>
+                    <span className="text-lg">{a.icon}</span>
+                    <span className="text-xs font-bold text-slate-300 leading-tight">{a.label}</span>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
             </div>
 
             {/* Sessions récentes */}
             <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
-              className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-              <h2 className="font-black text-lg mb-5">Sessions récentes 🕐</h2>
+              className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <h2 className="font-black text-sm mb-3">Sessions récentes 🕐</h2>
               {stats?.recentSessions && stats.recentSessions.length > 0 ? (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b border-slate-800 text-left">
                         {['Section', 'Score', 'Résultat', 'Durée', 'Date'].map(h => (
-                          <th key={h} className="pb-3 text-xs text-slate-500 font-bold uppercase tracking-wider">{h}</th>
+                          <th key={h} className="pb-2 text-[11px] text-slate-500 font-bold uppercase tracking-wider">{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -1127,15 +1147,15 @@ export default function AdminDashboard() {
                         const scoreColor = s.score >= 70 ? 'text-emerald-400' : s.score >= 50 ? 'text-amber-400' : 'text-red-400';
                         return (
                           <tr key={i} className="hover:bg-slate-800/30 transition-colors">
-                            <td className="py-3 pr-4">
-                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-gradient-to-r ${meta?.color ?? 'from-slate-600 to-slate-700'} text-white`}>
+                            <td className="py-2 pr-3">
+                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-gradient-to-r ${meta?.color ?? 'from-slate-600 to-slate-700'} text-white`}>
                                 {meta?.icon} {s.section}
                               </span>
                             </td>
                             <td className={`py-3 pr-4 font-black ${scoreColor}`}>{s.score}/100</td>
-                            <td className="py-3 pr-4 text-slate-400">{s.correct}/{s.total} correctes</td>
-                            <td className="py-3 pr-4 text-slate-500">{dur}</td>
-                            <td className="py-3 text-slate-600 text-xs">{date}</td>
+                            <td className="py-2 pr-3 text-slate-400">{s.correct}/{s.total} correctes</td>
+                            <td className="py-2 pr-3 text-slate-500">{dur}</td>
+                            <td className="py-2 text-slate-600">{date}</td>
                           </tr>
                         );
                       })}
@@ -1143,34 +1163,13 @@ export default function AdminDashboard() {
                   </table>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center py-10 text-slate-600">
-                  <span className="text-4xl mb-3">🕐</span>
+                <div className="flex flex-col items-center justify-center py-5 text-slate-600">
+                  <span className="text-2xl mb-1.5">🕐</span>
                   <p className="text-sm">Aucune session enregistrée pour l&apos;instant.</p>
                 </div>
               )}
             </motion.div>
 
-            {/* Actions rapides */}
-            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-              className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-              <h2 className="font-black text-lg mb-4">Actions rapides ⚡</h2>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-                {[
-                  { label: 'Ajouter CO', icon: '🎧', color: 'hover:border-sky-700 hover:bg-sky-950/30', action: () => { setAdminTab('banque-co'); setTimeout(openCreateCo, 50); } },
-                  { label: 'Ajouter CE', icon: '📖', color: 'hover:border-violet-700 hover:bg-violet-950/30', action: () => { setAdminTab('banque-ce'); setTimeout(openCreate, 50); } },
-                  { label: 'Ajouter EE', icon: '✍️', color: 'hover:border-emerald-700 hover:bg-emerald-950/30', action: () => { setAdminTab('banque-ee'); setTimeout(openCreateEe, 50); } },
-                  { label: 'Ajouter EO', icon: '🎤', color: 'hover:border-rose-700 hover:bg-rose-950/30', action: () => { setAdminTab('banque-eo'); setTimeout(openCreateEo, 50); } },
-                  { label: 'Aperçu CE', icon: '📖', color: 'hover:border-sky-700 hover:bg-sky-950/30', action: () => window.open('/admin/preview-ce', '_blank') },
-                  { label: 'Audio CO', icon: '🎵', color: 'hover:border-sky-700 hover:bg-sky-950/30', action: () => window.open('/admin/bank-co', '_blank') },
-                ].map(a => (
-                  <button key={a.label} onClick={a.action}
-                    className={`flex flex-col items-center justify-center gap-2 bg-slate-800/60 border border-slate-700 rounded-xl py-4 px-3 text-center transition-all ${a.color}`}>
-                    <span className="text-2xl">{a.icon}</span>
-                    <span className="text-xs font-bold text-slate-300 leading-tight">{a.label}</span>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
           </>
         )}
 
