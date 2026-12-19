@@ -122,9 +122,9 @@ function BankCOInner() {
       {/* Sticky header */}
       <div className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-2 sm:gap-3">
-          <Link href="/admin/dashboard"
+          <Link href="/admin/apercu"
             className="text-slate-400 text-sm font-medium hover:text-slate-600 transition-colors flex items-center gap-1">
-            ← Admin
+            ← Aperçus
           </Link>
           <div className="px-3 py-1 rounded-full bg-gradient-to-r from-red-600 to-rose-600 text-white text-xs font-bold flex items-center gap-1.5">
             <span>🎧</span><span>CO<span className="hidden sm:inline"> · Compréhension Orale</span></span>

@@ -11,10 +11,7 @@ const LINKS = [
   { href: '/admin/sondages',      label: 'Sondages',       icon: '⭐' },
   { href: '/admin/ambassadors',    label: 'Ambassadeurs',   icon: '🤝' },
   { href: '/admin/flux',          label: 'Flux',           icon: '📊' },
-  { href: '/admin/preview-eo',    label: 'Aperçu EO',      icon: '🎤' },
-  { href: '/admin/preview-ee',    label: 'Aperçu EE',      icon: '✍️' },
-  { href: '/admin/preview-ce',    label: 'Aperçu CE',      icon: '📖' },
-  { href: '/admin/bank-co',       label: 'Banque CO',      icon: '🎧' },
+  { href: '/admin/apercu',        label: 'Aperçus',        icon: '👁' },
 ];
 
 export default function AdminNav() {
@@ -39,7 +36,9 @@ export default function AdminNav() {
       {/* Nav links */}
       <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
         {LINKS.map(l => {
-          const active = pathname.startsWith(l.href);
+          // « Aperçus » reste actif sur ses 4 sous-pages
+          const active = pathname.startsWith(l.href)
+            || (l.href === '/admin/apercu' && ['/admin/preview-', '/admin/bank-co'].some(p => pathname.startsWith(p)));
           return (
             <Link key={l.href} href={l.href}
               onClick={() => setMobileOpen(false)}
