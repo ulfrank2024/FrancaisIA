@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 
 // ── URL du site — à mettre à jour avec le vrai domaine ────────────
-const SITE_URL = 'www.reussirtcf.ca';
+const SITE_URL = 'reussir-tcf.ca';
 
 // ── Filigrane diagonal répété ──────────────────────────────────────
 export function ExamWatermark() {

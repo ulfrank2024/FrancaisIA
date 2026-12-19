@@ -39,11 +39,11 @@ export function emailTemplate(content: string): string {
         <tr>
           <td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:20px 32px;text-align:center">
             <p style="margin:0 0 8px;font-size:12px;color:#6b7280">
-              <a href="https://reussirtcf.ca" style="color:${BRAND_RED};text-decoration:none;font-weight:600">reussirtcf.ca</a>
+              <a href="https://reussir-tcf.ca" style="color:${BRAND_RED};text-decoration:none;font-weight:600">reussir-tcf.ca</a>
               &nbsp;·&nbsp;
-              <a href="https://reussirtcf.ca/legal/contact" style="color:#6b7280;text-decoration:none">Support</a>
+              <a href="https://reussir-tcf.ca/legal/contact" style="color:#6b7280;text-decoration:none">Support</a>
               &nbsp;·&nbsp;
-              <a href="https://reussirtcf.ca/legal/privacy" style="color:#6b7280;text-decoration:none">Confidentialité</a>
+              <a href="https://reussir-tcf.ca/legal/privacy" style="color:#6b7280;text-decoration:none">Confidentialité</a>
             </p>
             <p style="margin:0;font-size:11px;color:#9ca3af">
               © ${YEAR} RéussirTCF Inc. · Montréal, Canada 🍁
