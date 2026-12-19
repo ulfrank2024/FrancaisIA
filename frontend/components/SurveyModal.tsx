@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { trackEvent, EVENTS } from '../lib/analytics';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
@@ -38,6 +39,10 @@ export default function SurveyModal({ userId, section, resultId, onClose }: Surv
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
 
+  useEffect(() => {
+    trackEvent({ userId, event: EVENTS.SURVEY_SHOWN, page: `/practice/${section}`, section });
+  }, [userId, section]);
+
   const active = hovered || selected;
 
   async function handleSubmit() {
@@ -53,6 +58,7 @@ export default function SurveyModal({ userId, section, resultId, onClose }: Surv
         },
         body: JSON.stringify({ userId, section, resultId, rating: selected, comment: comment.trim() || undefined }),
       });
+      trackEvent({ userId, event: EVENTS.SURVEY_SUBMITTED, page: `/practice/${section}`, section, metadata: { rating: selected } });
       // Marquer en localStorage pour ne plus afficher pour cette session
       if (resultId) localStorage.setItem(`survey_${resultId}`, '1');
       setDone(true);

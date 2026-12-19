@@ -1,6 +1,38 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db/prisma';
+import { createClerkClient } from '@clerk/backend';
+
+const clerk = createClerkClient({ secretKey: (process.env.CLERK_SECRET_KEY ?? '').trim() });
+
+// Crée l'utilisateur en base s'il n'y est pas encore (la synchro Clerk → base ne
+// l'a pas toujours fait). L'e-mail est unique : on prend le vrai e-mail Clerk,
+// sinon une adresse de secours propre à l'utilisateur (avant : '' pour tous,
+// ce qui faisait échouer l'enregistrement dès le 2e utilisateur concerné).
+async function ensureUser(userId: string): Promise<void> {
+  const exists = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+  if (exists) return;
+
+  let email    = `${userId}@inconnu.reussir-tcf.ca`;
+  let fullName = 'Apprenant';
+  try {
+    const u = await clerk.users.getUser(userId);
+    const primary = u.emailAddresses.find(e => e.id === u.primaryEmailAddressId) ?? u.emailAddresses[0];
+    if (primary?.emailAddress) {
+      const taken = await prisma.user.findUnique({ where: { email: primary.emailAddress }, select: { id: true } });
+      if (!taken) email = primary.emailAddress;
+    }
+    fullName = [u.firstName, u.lastName].filter(Boolean).join(' ') || fullName;
+  } catch (err) {
+    console.error('[progress] Clerk indisponible pour', userId, err);
+  }
+
+  await prisma.user.upsert({
+    where:  { id: userId },
+    create: { id: userId, email, fullName },
+    update: {},
+  });
+}
 
 const RESULT_SECTIONS = ['CO', 'CE', 'EE', 'EO', 'MOCK'] as const;
 type ResultSection = typeof RESULT_SECTIONS[number];
@@ -62,11 +94,7 @@ router.post('/results', async (req: Request, res: Response): Promise<void> => {
   // silver | gold | pro | annual : illimité — pas de vérification
 
   // Garantit que l'utilisateur existe même sans webhook Clerk configuré
-  await prisma.user.upsert({
-    where: { id: userId },
-    create: { id: userId, email: '', fullName: 'Apprenant' },
-    update: {},
-  });
+  await ensureUser(userId);
 
   const result = await prisma.result.create({
     data: { userId, section, score, total, correct, details, durationS: durationSeconds },
