@@ -220,7 +220,7 @@ export default function AmbassadorPage() {
             Tu n&apos;es pas encore ambassadeur RéussirTCF. Pour rejoindre le programme et gagner des commissions sur chaque abonnement parrainé, contacte-nous.
           </p>
           <a
-            href="mailto:noreply@reussir-tcf.ca?subject=Demande ambassadeur RéussirTCF"
+            href="mailto:support@reussir-tcf.ca?subject=Demande ambassadeur RéussirTCF"
             className="inline-block bg-red-600 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-red-700 transition-colors"
           >
             Contacter l&apos;équipe →

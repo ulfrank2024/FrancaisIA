@@ -35,7 +35,7 @@ export default function Footer() {
           <div className="mt-5 space-y-1 text-xs">
             <div className="flex items-center gap-2">
               <span>📧</span>
-              <a href="mailto:contact@reussirtcf.ca" className="hover:text-white transition-colors">contact@reussirtcf.ca</a>
+              <a href="mailto:support@reussir-tcf.ca" className="hover:text-white transition-colors">support@reussir-tcf.ca</a>
             </div>
             <div className="flex items-center gap-2">
               <span>📞</span>
